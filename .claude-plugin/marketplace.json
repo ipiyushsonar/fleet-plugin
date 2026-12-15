@@ -1,6 +1,8 @@
 {
-  "name": "fleet",
-  "owner": { "name": "Piyush Sonar" },
+  "name": "fleet-plugin",
+  "owner": {
+    "name": "Piyush Sonar"
+  },
   "plugins": [
     {
       "name": "fleet",

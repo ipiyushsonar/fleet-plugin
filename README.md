@@ -10,7 +10,7 @@ Claude Code:
 
 ```
 /plugin marketplace add ipiyushsonar/fleet-plugin
-/plugin install fleet@fleet
+/plugin install fleet@fleet-plugin
 ```
 
 Codex:
@@ -32,7 +32,7 @@ Copilot CLI reads the Claude manifest:
 
 ```
 copilot plugin marketplace add ipiyushsonar/fleet-plugin
-copilot plugin install fleet@fleet
+copilot plugin install fleet@fleet-plugin
 ```
 
 Anything else: copy the skill folder into that tool's skills directory. Nothing here depends on
