@@ -67,9 +67,9 @@ MIT for this repository, see `LICENSE`. A skill that carries its own `LICENSE` f
 
 ## Where these skills came from
 
-Five skills came from elsewhere and ship their own licence text beside them:
+Five skills began as someone else's work and are maintained here now. Each one has been modified since it was taken on: the steps, defaults, examples and tool names are adapted for this repository, so none of them is a verbatim copy of upstream. The upstream licence and its copyright line travel with each skill:
 
-| Skill | Source | Licence | Text |
+| Skill | Started from | Licence | Text |
 |---|---|---|---|
 | `babysit-pr` | Theo Browne | MIT | `skills/babysit-pr/LICENSE` |
 | `blast-radius` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `skills/blast-radius/LICENSE` |
@@ -77,4 +77,4 @@ Five skills came from elsewhere and ship their own licence text beside them:
 | `retro` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `skills/retro/LICENSE` |
 | `tdd` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `skills/tdd/LICENSE` |
 
-`html-artifacts` takes its page-type structure from [Thariq Shihipar's html-effectiveness examples](https://thariqs.github.io/html-effectiveness/) — structure only; the design tokens here are this repository's own. The other ten skills were written for this repository.
+`html-artifacts` takes its page-type structure from [Thariq Shihipar's html-effectiveness examples](https://thariqs.github.io/html-effectiveness/) and has been rewritten around this repository's design tokens — structure borrowed, everything else its own. The other ten skills were written here.

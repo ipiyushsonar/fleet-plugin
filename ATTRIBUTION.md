@@ -1,9 +1,11 @@
 # Attribution
 
-Skills in this repository that were written elsewhere, with the upstream repository and the
-licence each one ships. The licence text is bundled inside the skill folder as `LICENSE`.
+Skills in this repository that started as someone else's work. Each one has been modified since
+it was taken on — the workflow, defaults, examples and tool names are adapted for this repository
+— so the files here are not verbatim copies of upstream. The upstream licence, with its copyright
+line, is bundled inside the skill folder as `LICENSE`.
 
-| Skill | Upstream | Licence | Bundled text |
+| Skill | Started from | Licence | Bundled text |
 |---|---|---|---|
 | `babysit-pr` | Theo Browne — the copyright line in its own licence; the upstream repository is not recorded in the install lockfile | MIT | `skills/babysit-pr/LICENSE` |
 | `blast-radius` | [cursor/plugins](https://github.com/cursor/plugins) (`pstack/skills/blast-radius`) | MIT | `skills/blast-radius/LICENSE` |
