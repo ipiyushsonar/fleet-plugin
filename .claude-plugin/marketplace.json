@@ -1,0 +1,11 @@
+{
+  "name": "fleet",
+  "owner": { "name": "Piyush Sonar" },
+  "plugins": [
+    {
+      "name": "fleet",
+      "source": "./",
+      "description": "Agent skills for code review, diagnosis and delivery"
+    }
+  ]
+}

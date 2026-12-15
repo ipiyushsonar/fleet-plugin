@@ -1,0 +1,14 @@
+{
+  "name": "fleet",
+  "version": "1.0.0",
+  "description": "Agent skills for reviewing, diagnosing, shipping and writing code: PR review, adversarial review, bug triage, diagnose, TDD, html-artifacts and more.",
+  "author": { "name": "Piyush Sonar" },
+  "repository": "https://github.com/ipiyushsonar/fleet-plugin",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Fleet",
+    "shortDescription": "Agent skills for code review, diagnosis and delivery",
+    "category": "Coding"
+  }
+}

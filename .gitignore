@@ -1,0 +1,8 @@
+# Nothing secret or local belongs here: this repository is public.
+node_modules/
+*.log
+.env
+.env.*
+auth.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+---
+name: html-artifacts
+description: Build a self-contained HTML artifact for a long, shared, or spatial deliverable such as a plan, spec, report, review, comparison, PR writeup, explainer, diagram, mockup, status or incident report, slide deck, or one-off editor. Also use when the user asks for an HTML page or artifact. Stay in markdown for short replies, code, terminal steps, and files diffed in git.
+---
+
+# HTML artifacts
+
+An artifact is a small app, not markdown with nicer fonts. Every artifact shares one identity (DESIGN.md tokens, fonts, colour meanings), and each one takes its **structure from its content**: a review leads with the diff, an incident with the timeline, an explainer with the diagram. If a page's layout could hold a different type of content unchanged, it came from a template. Rebuild it from the type's starter.
+
+## Sources of truth
+
+Read these before drafting. Where anything below or in `references/` disagrees, they win.
+
+1. **The project's own design system**, if it has one (Tailwind config, CSS variables, theme file). Pull tokens from it, with source paths.
+2. **[references/design-system.md](references/design-system.md)**, the full DESIGN.md §1–12 (tokens, type, spacing, shape, motion, components, voice). `~/.claude/DESIGN.md` is only a short always-loaded digest of it. Read the full file once per artifact.
+3. **[references/design-artifacts.md](references/design-artifacts.md)**, DESIGN.md §13–20:
+   - §13 HTML or markdown
+   - §14 universal requirements
+   - §15 shells (single page is the default; tabs are opt-in)
+   - §16 structural patterns
+   - §17 page types: the header, lead element, shell, and whether tabs or a stat strip belong, per type
+   - §18 base block (shared) and per-type starters (start from these, never from an older artifact)
+   - §19 workflow
+   - §20 review checklist
+
+`design-artifacts.md` is about 450 lines. Don't read it whole; read the ranges you need (run `Grep '^##' ` on it if the numbers have drifted):
+
+| Need | Lines |
+|---|---|
+| §14 universal requirements | 37–61 |
+| §16 structural patterns (incl. filter chips) | 82–123 |
+| §17 page types | 124–145 |
+| §18.1 base block (always) | 150–293 |
+| §18.3 starter for your page type | 319–417 |
+| §20 review checklist | 431–453 |
+
+Non-negotiables from those sections:
+- One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Geist, Geist Mono).
+- Pick the page type first (§17) and declare it: `<meta name="page-type" content="…">`.
+- Build the type's lead element first, and put it directly after the header.
+- Tabs only for 2–6 genuinely separate views. Stat tiles only for real numbers, on types that allow them.
+- Detailed, intuitive, and interactive by default (§14.4, §14.11): a short surface with full evidence one click away, and at least one interaction that serves the content (filter, sort, toggle, expand, hover detail, step through, copy), with controls that say what they do.
+- Prose runs full width (no `ch` cap).
+- `class="long"` only on code tokens over about 20 characters. On shorter code it makes the checker fail with "short code split across lines".
+- Monochrome: ink is the accent (primary button, underlined link, focus, active state). The only hues are danger, warn and ok, as text, edges, or tints.
+- Sentence-case labels, never tracked uppercase. No emoji, gradients, violet, or warm ivory.
+- Light and dark themes.
+- No `<link rel="icon">`: the artifact server injects its own favicon when serving the page.
+- No horizontal scroll at 400px.
+- Editors export their state (copy as JSON, markdown, or prompt).
+
+## Category references
+
+Read the one that matches (several if the request spans categories) for layout patterns and common mistakes. Their structural advice applies. Their styling is always DESIGN.md's. For a worked example of each page type, open the matching page at [thariqs.github.io/html-effectiveness](https://thariqs.github.io/html-effectiveness/) (numbers in §17). Take its structure; keep our tokens.
+
+| Request | Read |
+|---|---|
+| Options, comparisons, brainstorms, implementation plans | [references/exploration-and-planning.md](references/exploration-and-planning.md) |
+| Annotated diffs, PR writeups, code review, module maps | [references/code-review-and-pr.md](references/code-review-and-pr.md). For a full PR review, use the `pr-review` skill with `html` |
+| Design systems, component sheets, mockups, animation prototypes | [references/design-and-prototypes.md](references/design-and-prototypes.md) |
+| Inline SVG figures, flowcharts, architecture diagrams | [references/diagrams-and-illustrations.md](references/diagrams-and-illustrations.md) |
+| Status reports, incidents, post-mortems, explainers | [references/reports-and-research.md](references/reports-and-research.md) |
+| Slide decks | [references/decks.md](references/decks.md) |
+| Triage boards, flag toggles, prompt tuners, other one-off editors | [references/custom-editors.md](references/custom-editors.md) |
+| Extracting a design system from a codebase | [references/matching-your-style.md](references/matching-your-style.md) |
+
+## Before you build
+
+- **Purpose and audience decide the page type.** A plan for the author and a plan for leadership are different artifacts. If the audience or the target shell is unclear and the repo can't answer it, ask one question.
+- **Reference artifact.** If the user points at an existing artifact or says "like the last one", open it and match its structure, if it's the same page type. Don't carry one type's layout over to another.
+- **Surface the weak claim.** Find the assumption a reader would challenge and put it where the reader looks first: in the header, or as the first finding or risk. A beautiful page can hide a weak argument.
+- **Plans feed a fresh session.** When a plan or exploration is approved, implement it in a new session that starts from the plan's HTML files (and the explorations before it) as context, not in the long session that produced it.
+
+## Output
+
+1. Save a descriptive kebab-case `.html` file in the working directory, or in the scratchpad for throwaway pages. For a chain (brainstorm → plan → editor), use `NN-stage-topic.html` in one folder.
+2. **Verify in a browser** (§19, §20): run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <file.html> --out <scratch>/shots`.
+   - **What it checks:** the declared page type and its lead element on the first screen, plus tabs or stat tiles the type doesn't call for (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
+   - **Layout defects it catches:** text crushed into a narrow column, panels stretched past their content, side-by-side columns of very different heights, code lines cut off, and SVG labels that are clipped, crossed by a connector, overflowing their box, or overlapping.
+   - Fix every failure and rerun until it prints PASS.
+   - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items: numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.
+   - Click-through checks (copy buttons, controls) are manual.
+3. **Upload as a private draft** with the `publish` skill and return the draft URL together with the local file's full path. Publish publicly only when the user says "publish" in the current turn. If they said not to upload, report the local path.
+
+Use claude.ai's built-in Artifact tool only when the user asks for a claude.ai artifact. The default host is the artifact server.
+
+## Cost
+
+HTML costs 2 to 4 times the tokens of markdown. Spend them where reading, sharing, or interaction pays that back. Don't manufacture a use case, and bad-looking HTML is worse than good markdown.

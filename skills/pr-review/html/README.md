@@ -1,0 +1,28 @@
+# HTML output
+
+An interactive review page: findings pinned to diff lines, core files open, mechanical files collapsed.
+
+## Build
+
+1. **Design.** Follow the `html-artifacts` skill: page type `review` (§17), the §18.1 base block, and the §18.3 `review` starter. Use `<body class="tool">`. It's a single page; switch to the Split shell only for 6+ files.
+2. **Structure.** No tabs and no stat strip.
+   - **PR head:** repo, `base...head`, author, file count, +/−, and the verdict badge. Put the finding counts by severity in one meta line.
+   - **Lead element:** the findings in severity order, each shown on its own diff lines with the note pinned in the margin, plus "fails when" and the fix. See the annotated PR example (03) at thariqs.github.io/html-effectiveness.
+   - **Risk map** for 4+ files: one row per file showing where the findings sit.
+   - **Spec section** (when a spec was checked): missing, scope creep, and wrong, each with the quoted requirement.
+   - **Remaining files** in closed `<details>`, mechanical ones grouped.
+   - Severity shows as a badge in its semantic colour: `blocking` danger, `risk` warn, `nit` ink-soft, `question` accent. No emoji.
+   - Verbose code: a plain-English or pseudocode summary first, with the full diff in a closed `<details>`.
+3. **Diffs.** Put `<div class="diff-wrap"><div data-diff="KEY"></div></div>` wherever a file's diff belongs. KEY is the file path with every non-alphanumeric character replaced by `_`. For example `src/a-b.ts` becomes `src_a_b_ts`; the assembler prints every key. The renderer hides import lines, collapses whitespace-only changes, and tints moved code in the accent colour. You can also call `renderDiff(target, patchString)` from an inline script.
+4. **Marker.** Put `<!-- PR_REVIEW_ASSETS -->` inside `<head>`. Don't paste patches into the page yourself: patch text can contain `</script>` and break the page.
+5. **Assemble.** Write the page to the scratchpad, then run:
+
+   ```bash
+   node ~/.claude/skills/pr-review/html/assemble.mjs \
+     --page <scratch>/pr-<id>-page.html --out <scratch>/pr-<id>-review.html \
+     --range <base>...<head> --repo <repo-dir>
+   ```
+
+   The script needs only Node. On Windows, bare `python`/`python3` may be the Microsoft Store stub; if you need Python for anything else, use `uv run --no-project python`.
+6. **Verify.** Run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <review.html> --out <scratch>/shots` and fix failures until it passes. Diff tables scroll inside `.diff-wrap`, so they don't count as page overflow. Look at the screenshots.
+7. **Publish** only when the user asks, using the `publish` skill. It uploads a draft for review. Otherwise report the local path.
