@@ -61,8 +61,16 @@ the plugin format.
 Skills are written for an agent that has a shell, a file editor and a subagent tool. Where a
 skill needs a specific tool it says so, and offers a fallback.
 
-## Licence
+## Licence and attribution
 
-MIT, see `LICENSE`. A skill that carries its own `LICENSE` file keeps it, for example
-`skills/babysit-pr/LICENSE`. If you believe a skill here is derived from your work without
-attribution, open an issue and it will be fixed or removed.
+MIT for this repository, see `LICENSE`. Five skills came from elsewhere and ship their own licence text beside them:
+
+| Skill | Source | Licence | Text |
+|---|---|---|---|
+| `babysit-pr` | Theo Browne | MIT | `skills/babysit-pr/LICENSE` |
+| `blast-radius` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `skills/blast-radius/LICENSE` |
+| `caveman` | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Apache-2.0 | `skills/caveman/LICENSE` |
+| `retro` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `skills/retro/LICENSE` |
+| `tdd` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `skills/tdd/LICENSE` |
+
+`html-artifacts` takes its page-type structure from [Thariq Shihipar's html-effectiveness examples](https://thariqs.github.io/html-effectiveness/) — structure only; the design tokens here are this repository's own. The other ten skills were written for this repository.
