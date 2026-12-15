@@ -1,10 +1,10 @@
-# fleet-plugin
+# Fleet
 
 Agent skills for reviewing, diagnosing, shipping and writing code. One folder per skill: a
 `SKILL.md` with frontmatter, plus scripts and references where the workflow needs them. The same
 `skills/` folder serves Claude Code, Codex, pi and Copilot CLI.
 
-## Install
+## Install the plugin
 
 Claude Code:
 
@@ -38,7 +38,7 @@ copilot plugin install fleet@fleet-plugin
 Anything else: copy the skill folder into that tool's skills directory. Nothing here depends on
 the plugin format.
 
-## Skills
+## What each skill does
 
 | Skill | What it does |
 |---|---|
@@ -61,11 +61,11 @@ the plugin format.
 Skills are written for an agent that has a shell, a file editor and a subagent tool. Where a
 skill needs a specific tool it says so, and offers a fallback.
 
-## Licence
+## Licence and terms
 
 MIT for this repository, see `LICENSE`. A skill that carries its own `LICENSE` file keeps it.
 
-## Attribution
+## Where these skills came from
 
 Five skills came from elsewhere and ship their own licence text beside them:
 
