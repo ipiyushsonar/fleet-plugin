@@ -61,9 +61,13 @@ the plugin format.
 Skills are written for an agent that has a shell, a file editor and a subagent tool. Where a
 skill needs a specific tool it says so, and offers a fallback.
 
-## Licence and attribution
+## Licence
 
-MIT for this repository, see `LICENSE`. Five skills came from elsewhere and ship their own licence text beside them:
+MIT for this repository, see `LICENSE`. A skill that carries its own `LICENSE` file keeps it.
+
+## Attribution
+
+Five skills came from elsewhere and ship their own licence text beside them:
 
 | Skill | Source | Licence | Text |
 |---|---|---|---|
