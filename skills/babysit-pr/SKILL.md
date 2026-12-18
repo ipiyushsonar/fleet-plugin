@@ -87,7 +87,7 @@ gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$
 
 ### Bitbucket
 
-Use the `bb` CLI (on PATH), which reads `~/.agents/atlassian.env`; never print the token. Read state with `bb pr view <n> --json`, `bb pr comments <n> --json`, `bb pr checks <n> --json`, and `bb pr diff <n> --stat`.
+Use the `bb` CLI (on PATH), which reads `~/.agents/atlassian.env`; never print the token. Read state with `bb pr view <n> --json`, `bb pr comments <n> --json`, `bb pr checks <n> --json`, and `bb pr diff <n> --stat`. The `pr-wait` watcher script talks to the Bitbucket REST API directly — it polls in a loop and needs the raw endpoints — so it does not go through `bb`; use `bb` for everything else.
 
 ```powershell
 # Reply to a comment, then resolve its thread (the root comment's id)
