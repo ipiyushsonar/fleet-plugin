@@ -38,15 +38,9 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 ## Bitbucket Cloud
 
-REST API v2 at `https://api.bitbucket.org/2.0`. Authenticate with an Atlassian API token using HTTP Basic auth, with your Atlassian account email as the username. Load `BITBUCKET_EMAIL` and `BITBUCKET_TOKEN` from `~/.agents/atlassian.env` when they aren't already in the environment:
+Use the `bb` CLI (on PATH; `bb --help`), which reads `BITBUCKET_EMAIL` and `BITBUCKET_TOKEN` from the environment or `~/.agents/atlassian.env`. Check `bb auth status` first; never print the token.
 
-```bash
-set -a; . ~/.agents/atlassian.env; set +a
-BB="https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>"
-AUTH=(-u "$BITBUCKET_EMAIL:$BITBUCKET_TOKEN")
-```
-
-If `BITBUCKET_EMAIL` or `BITBUCKET_TOKEN` is still unset, tell the user once how to set it up:
+If `bb auth status` fails or the token is missing, tell the user once how to set it up:
 
 > Create an API token with scopes at https://id.atlassian.com/manage-profile/security/api-tokens. Choose Bitbucket and grant `read:pullrequest:bitbucket` and `read:repository:bitbucket`. Then add `BITBUCKET_EMAIL` and `BITBUCKET_TOKEN` to `~/.agents/atlassian.env`.
 
@@ -54,7 +48,7 @@ Then fall back to plain git: ask for the source and destination branch names and
 
 ```bash
 # Metadata: source and destination branch, state, author
-curl -sf "${AUTH[@]}" "$BB/pullrequests/<N>" \
+bb pr view <N> --json \
   | jq '{id, title, description, state, author: .author.display_name,
          source: .source.branch.name, dest: .destination.branch.name,
          source_repo: .source.repository.full_name, url: .links.html.href}'
@@ -63,17 +57,23 @@ curl -sf "${AUTH[@]}" "$BB/pullrequests/<N>" \
 git fetch origin "<source>" "<dest>"
 # head = origin/<source>, base = origin/<dest>
 
-# Commits
-curl -sf "${AUTH[@]}" "$BB/pullrequests/<N>/commits?pagelen=100" | jq -r '.values[] | "\(.hash[0:10]) \(.message | split("\n")[0])"'
+# Diff and per-file stats
+bb pr diff <N>
+bb pr diff <N> --stat
 
-# Comments (paginate on .next until it is null)
-curl -sf "${AUTH[@]}" "$BB/pullrequests/<N>/comments?pagelen=100" \
-  | jq '.values[] | select(.deleted | not)
+# Commits
+bb api "repositories/<workspace>/<repo>/pullrequests/<N>/commits?pagelen=100" \
+  | jq -r '.values[] | "\(.hash[0:10]) \(.message | split("\n")[0])"'
+
+# Comments (use bb api with pagelen/page if there may be more than 50)
+bb pr comments <N> --json \
+  | jq '.[] | select(.deleted | not)
         | {user: .user.display_name, path: .inline.path, line: (.inline.to // .inline.from),
            body: .content.raw, parent: .parent.id, resolved: (.resolution != null)}'
-```
 
-Never print the token. Keep it in the environment and reference it only as `$BITBUCKET_TOKEN`.
+# Build statuses on the PR head
+bb pr checks <N> --json
+```
 
 ## Other hosts
 

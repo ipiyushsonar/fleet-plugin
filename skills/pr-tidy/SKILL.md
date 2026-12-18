@@ -9,7 +9,7 @@ Prepare a PR so a reviewer can quickly understand the intent, important files, a
 
 ## Workflow
 
-1. Resolve the target PR from the user-provided URL or current branch. Use `gh` on GitHub. On Bitbucket (no CLI), read the PR with the REST API described in the `pr-review` skill's `hosts.md`, do history work with git, and hand back the description ready to paste.
+1. Resolve the target PR from the user-provided URL or current branch. Use `gh` on GitHub and `bb` on Bitbucket (`bb pr view <n> --json`, `bb pr diff <n> --stat`, `bb pr comments <n> --json`; see the `pr-review` skill's `hosts.md`). Do history work with git, and on Bitbucket hand back the description ready to paste.
 2. Inspect commits, diff size, changed paths, generated files, and PR description.
 3. Identify reviewability issues: noisy commits, stale description, unrelated changes, mixed mechanical and logic changes, missing tests, or unclear reviewer entry points.
 4. Propose a plan before rewriting history or force-pushing.

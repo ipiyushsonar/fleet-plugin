@@ -12,7 +12,7 @@ Many repos have AI review bots. They're helpful, even if they are not always rig
 
 ## Start
 
-1. **Find the PR.** Use the one the user named. Otherwise look for an open PR from the current branch: `gh pr view --json url` on GitHub, or `pullrequests?q=source.branch.name="<branch>" AND state="OPEN"` on Bitbucket (see [Bitbucket API](#bitbucket-api)).
+1. **Find the PR.** Use the one the user named. Otherwise look for an open PR from the current branch: `gh pr view --json url` on GitHub, or `bb pr list --branch <branch> --json` on Bitbucket (see [Bitbucket](#bitbucket)).
 2. **No PR yet?** Run the `open-pr` skill to branch, commit, push, and open it, then continue here. On Bitbucket without a write-scoped token, `open-pr` hands back a link. Ask the user to open the PR from it and give you the URL.
 3. **Note the base branch** from the PR itself. Never assume `main`.
 
@@ -85,22 +85,17 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<thread-id>
 ```
 
-### Bitbucket API
+### Bitbucket
 
-Credentials are `BITBUCKET_EMAIL` and `BITBUCKET_TOKEN` in `~/.agents/atlassian.env`. Never print the token.
+Use the `bb` CLI (on PATH), which reads `~/.agents/atlassian.env`; never print the token. Read state with `bb pr view <n> --json`, `bb pr comments <n> --json`, `bb pr checks <n> --json`, and `bb pr diff <n> --stat`.
 
 ```powershell
-$e = Get-Content ~/.agents/atlassian.env | ConvertFrom-StringData
-$h = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$($e.BITBUCKET_EMAIL):$($e.BITBUCKET_TOKEN)")) }
-$bb = 'https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<n>'
-
 # Reply to a comment, then resolve its thread (the root comment's id)
-$body = @{ content = @{ raw = (Get-Content -Raw <scratch>/reply.md) }; parent = @{ id = <comment-id> } } | ConvertTo-Json -Depth 4
-Invoke-RestMethod -Method Post "$bb/comments" -Headers $h -ContentType 'application/json' -Body $body
-Invoke-RestMethod -Method Post "$bb/comments/<root-comment-id>/resolve" -Headers $h
+bb api -X POST -F parent.id=<comment-id> -F content.raw=@<scratch>/reply.md "repositories/<workspace>/<repo>/pullrequests/<n>/comments"
+bb api -X POST "repositories/<workspace>/<repo>/pullrequests/<n>/comments/<root-comment-id>/resolve"
 ```
 
-Replying and resolving need a token with `write:pullrequest:bitbucket`. If a write returns 401 or 403, keep going with the fixes, and put each reply in your report ready to paste, with which threads to resolve. Tell the user once: create an API token at https://id.atlassian.com/manage-profile/security/api-tokens with `read:repository:bitbucket`, `read:pullrequest:bitbucket`, and `write:pullrequest:bitbucket`, and replace `BITBUCKET_TOKEN` in `~/.agents/atlassian.env`.
+Replying and resolving need a token with `write:pullrequest:bitbucket` (check with `bb auth status`). If a write returns 401 or 403, keep going with the fixes, and put each reply in your report ready to paste, with which threads to resolve. Tell the user once: create an API token at https://id.atlassian.com/manage-profile/security/api-tokens with `read:repository:bitbucket`, `read:pullrequest:bitbucket`, and `write:pullrequest:bitbucket`, and replace `BITBUCKET_TOKEN` in `~/.agents/atlassian.env`.
 
 ## Base branch and merging
 
