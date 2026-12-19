@@ -7,6 +7,8 @@ description: Build a self-contained HTML artifact for a long, shared, or spatial
 
 An artifact is a small app, not markdown with nicer fonts. Every artifact shares one identity (DESIGN.md tokens, fonts, colour meanings), and each one takes its **structure from its content**: a review leads with the diff, an incident with the timeline, an explainer with the diagram. If a page's layout could hold a different type of content unchanged, it came from a template. Rebuild it from the type's starter.
 
+In T3 Code, an answer that belongs in the thread (a verdict board, timeline, matrix or comparison) is an inline visual: use `inline-visuals` instead of this skill. This skill is for full-page deliverables and the publish flow.
+
 ## Sources of truth
 
 Read these before drafting. Where anything below or in `references/` disagrees, they win.
@@ -18,33 +20,35 @@ Read these before drafting. Where anything below or in `references/` disagrees, 
    - §14 universal requirements
    - §15 shells (single page is the default; tabs are opt-in)
    - §16 structural patterns
-   - §17 page types: the header, lead element, shell, and whether tabs or a stat strip belong, per type
+   - §17 page types: the header, lead element, shell, and whether tabs belong, per type (stat strips are optional on every type)
    - §18 base block (shared) and per-type starters (start from these, never from an older artifact)
    - §19 workflow
    - §20 review checklist
 
-`design-artifacts.md` is about 450 lines. Don't read it whole; read the ranges you need (run `Grep '^##' ` on it if the numbers have drifted):
+`design-artifacts.md` is about 630 lines. Don't read it whole; read the ranges you need (run `Grep '^##' ` on it if the numbers have drifted):
 
 | Need | Lines |
 |---|---|
-| §14 universal requirements | 37–61 |
-| §16 structural patterns (incl. filter chips) | 82–123 |
-| §17 page types | 124–145 |
-| §18.1 base block (always) | 150–293 |
-| §18.3 starter for your page type | 319–417 |
-| §20 review checklist | 431–453 |
+| §14 universal requirements | 37–63 |
+| §16 structural patterns (incl. filter chips) and §16.1 dynamic recipes | 84–129 |
+| §17 page types and §17.1 composition variants | 130–171 |
+| §18.1 base block (always) | 176–395 |
+| §18.3 starter for your page type | 420–590 |
+| §20 review checklist | 605–628 |
 
 Non-negotiables from those sections:
-- One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Geist, Geist Mono).
-- Pick the page type first (§17) and declare it: `<meta name="page-type" content="…">`.
+- One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Bricolage Grotesque, Inter Tight, JetBrains Mono).
+- Pick the page type first (§17), then a composition variant (§17.1), and declare the type: `<meta name="page-type" content="…">`.
 - Build the type's lead element first, and put it directly after the header.
-- Tabs only for 2–6 genuinely separate views. Stat tiles only for real numbers, on types that allow them.
-- Detailed, intuitive, and interactive by default (§14.4, §14.11): a short surface with full evidence one click away, and at least one interaction that serves the content (filter, sort, toggle, expand, hover detail, step through, copy), with controls that say what they do.
+- Tabs only for 2–6 genuinely separate views. Stat tiles are never default furniture: add a strip only when three or more real numbers are themselves the answer; otherwise leave it out.
+- Detailed, intuitive, and interactive by default (§14.4, §14.11, §16.1): a short surface with full evidence one click away, and at least one interaction that serves the content (filter, sort, toggle, expand, step through, weight, hover detail, copy); boards, audits, plans and editors get two. Controls say what they do.
+- Vary the skeleton, not just the words: two artifacts of the same type should not share a variant unless the content forces it.
 - Prose runs full width (no `ch` cap).
 - `class="long"` only on code tokens over about 20 characters. On shorter code it makes the checker fail with "short code split across lines".
-- Monochrome: ink is the accent (primary button, underlined link, focus, active state). The only hues are danger, warn and ok, as text, edges, or tints.
-- Sentence-case labels, never tracked uppercase. No emoji, gradients, violet, or warm ivory.
-- Light and dark themes.
+- Riso × Pressroom identity: ink prose, cobalt action/selection/links, a pink print spot as decoration only (kicker square, mark, primary-button offset shadow), three status hues (danger, warn, ok) as tinted rounded-square badges, 4px edges, or inline text. 2px ink rules, hard offset shadows on primary buttons and at most one or two lead panels. Type is Bricolage Grotesque display, Inter Tight body, JetBrains Mono code.
+- Rounded squares, not pills: chips/badges 6px, buttons/inputs 8px, cards 10px, marks/code 4px. Pills only for dots, toggles, progress tracks.
+- Sentence-case labels; the mono uppercase kicker (preceded by an 8px pink square) is the one exception, once per header or section. No emoji, gradients, glass, violet, or a fourth hue.
+- Light (Broadsheet near-white page) and dark (Night slate) themes.
 - No `<link rel="icon">`: the artifact server injects its own favicon when serving the page.
 - No horizontal scroll at 400px.
 - Editors export their state (copy as JSON, markdown, or prompt).
@@ -75,7 +79,7 @@ Read the one that matches (several if the request spans categories) for layout p
 
 1. Save a descriptive kebab-case `.html` file in the working directory, or in the scratchpad for throwaway pages. For a chain (brainstorm → plan → editor), use `NN-stage-topic.html` in one folder.
 2. **Verify in a browser** (§19, §20): run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <file.html> --out <scratch>/shots`.
-   - **What it checks:** the declared page type and its lead element on the first screen, plus tabs or stat tiles the type doesn't call for (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
+   - **What it checks:** the declared page type and its lead element on the first screen, plus tabs on a single-view type and 1–2 tile stat strips (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
    - **Layout defects it catches:** text crushed into a narrow column, panels stretched past their content, side-by-side columns of very different heights, code lines cut off, and SVG labels that are clipped, crossed by a connector, overflowing their box, or overlapping.
    - Fix every failure and rerun until it prints PASS.
    - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items: numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.

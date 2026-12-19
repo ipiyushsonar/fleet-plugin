@@ -1,5 +1,5 @@
 /* Diff table for renderer.js. Uses the page's DESIGN.md tokens; define them in the page's :root. */
-.diff-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.diff-wrap { overflow-x: auto; border: 2px solid var(--rule-strong); border-radius: 10px; background: var(--surface); }
 .diff-table { width: 100%; border-collapse: collapse; font: 12.5px/20px var(--mono); font-variant-ligatures: none; tab-size: 4; }
 .diff-table td { vertical-align: top; white-space: pre; }
 .diff-ln { width: 44px; min-width: 44px; text-align: right; padding: 0 8px 0 0; color: var(--ink-faint); background: var(--well); user-select: none; font-variant-numeric: tabular-nums; }
@@ -10,6 +10,6 @@
 /* Moved code: accent tint, so reviewers can skip it. Edited moves get a stronger tint. */
 .diff-moved-add .diff-code, .diff-moved-del .diff-code { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .diff-moved-add-edited .diff-code, .diff-moved-del-edited .diff-code { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.diff-del .diff-ln, .diff-moved-del .diff-ln, .diff-moved-del-edited .diff-ln { box-shadow: inset 3px 0 var(--danger); }
-.diff-add .diff-ln, .diff-moved-add .diff-ln, .diff-moved-add-edited .diff-ln { box-shadow: inset 3px 0 var(--ok); }
+.diff-del .diff-ln, .diff-moved-del .diff-ln, .diff-moved-del-edited .diff-ln { box-shadow: inset 4px 0 var(--danger); }
+.diff-add .diff-ln, .diff-moved-add .diff-ln, .diff-moved-add-edited .diff-ln { box-shadow: inset 4px 0 var(--ok); }
 .diff-empty { padding: 12px; color: var(--ink-faint); font: 13px var(--sans); }

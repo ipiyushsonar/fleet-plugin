@@ -10,7 +10,7 @@ For "review this PR" or "look over this change."
 - Title with the PR/branch name and a one-line summary.
 - A short framing block: motivation, "where to focus the review."
 - The diff itself, rendered with `+`/`-` line styling, syntax highlighting, and **margin annotations** — small numbered notes pinned to specific lines, not interleaved into the code.
-- Severity badges inline (DESIGN.md §7 Badge): `blocking` in danger, `risk` in warn, `nit` in ink-soft, `question` in accent. Text plus colour, never emoji. No praise tags.
+- Severity badges inline (DESIGN.md §7 Badge): rounded squares with a soft tint and 1.5px ink border — `blocking` danger-soft, `risk` warn-soft, `nit` neutral well, `question` accent-soft; text stays ink. Inline status text uses danger/warn/ok/accent. Text plus colour, never emoji. No praise tags.
 - Jump links at the top to skip to the annotated regions.
 - File-by-file collapsible sections if the diff spans more than ~3 files.
 

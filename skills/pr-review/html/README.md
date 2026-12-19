@@ -11,7 +11,7 @@ An interactive review page: findings pinned to diff lines, core files open, mech
    - **Risk map** for 4+ files: one row per file showing where the findings sit.
    - **Spec section** (when a spec was checked): missing, scope creep, and wrong, each with the quoted requirement.
    - **Remaining files** in closed `<details>`, mechanical ones grouped.
-   - Severity shows as a badge in its semantic colour: `blocking` danger, `risk` warn, `nit` ink-soft, `question` accent. No emoji.
+   - Severity shows as a rounded-square badge (DESIGN.md §7 Badge) with a soft tint and 1.5px ink border: `blocking` danger-soft, `risk` warn-soft, `nit` neutral well, `question` accent-soft. Inline status text uses the matching semantic colour. No emoji.
    - Verbose code: a plain-English or pseudocode summary first, with the full diff in a closed `<details>`.
 3. **Diffs.** Put `<div class="diff-wrap"><div data-diff="KEY"></div></div>` wherever a file's diff belongs. KEY is the file path with every non-alphanumeric character replaced by `_`. For example `src/a-b.ts` becomes `src_a_b_ts`; the assembler prints every key. The renderer hides import lines, collapses whitespace-only changes, and tints moved code in the accent colour. You can also call `renderDiff(target, patchString)` from an inline script.
 4. **Marker.** Put `<!-- PR_REVIEW_ASSETS -->` inside `<head>`. Don't paste patches into the page yourself: patch text can contain `</script>` and break the page.

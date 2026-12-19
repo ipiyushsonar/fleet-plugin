@@ -1,8 +1,9 @@
 <!-- DESIGN.md §13–20, kept in the html-artifacts skill so they load only when an artifact is being built.
      Section numbers are unchanged. §1–12 (tokens, type, layout, components) live in ~/.claude/DESIGN.md and apply to every artifact.
      2026-09-25 rework: the page type decides the structure; tabs and stat strips are opt-in; §18 is a base block plus per-type starters.
-     2026-10-29 refresh: teal and Inter replaced by the monochrome "Ink" palette and Geist; labels are sentence case; badges are tinted pills.
-     Same day: artifacts interactive by default (§14.11), filter chips in the base block. -->
+     2026-10-29 refresh (retired 2026-12-19): teal and Inter replaced by the monochrome "Ink" palette and Geist.
+     2026-12-19 rework: Riso x Pressroom replaces Ink — Broadsheet/Night canvases, cobalt and a pink print spot, rounded squares, 2px rules, hard offset shadows. §17.1 adds composition variants and §16.1 dynamic recipes so artifacts stop sharing one static skeleton.
+     2026-12-19 (2): Broadsheet page moved from warm paper to near-white (#f7f7f5, surface #ffffff); type moved to Riso faces — Bricolage Grotesque display, Inter Tight body, JetBrains Mono mono in both themes; stat strips are no longer a page-type default — use only when 3+ real numbers are the answer. -->
 
 # Artifacts
 
@@ -10,12 +11,13 @@ Single-file HTML an agent writes for a human to read or operate: plans, reviews,
 
 The premise: markdown over about 50 lines of plan or 100 lines of anything is rarely read to the end. HTML gets read because it can use space, colour, and interaction to carry meaning. It costs 2 to 4× the tokens. Spend them where the reading or sharing pays it back.
 
-Two failure modes to design against:
+Three failure modes to design against:
 
 1. **Markdown with nicer fonts.** A long single column of headings and bullets.
-2. **The template page.** Every artifact gets the same header, stat strip, and tab bar whatever it's about, and the content is squeezed into tables and cards. In September 2026 this described 13 of 13 tabbed artifacts. A review, an audit, and a plan should not share a layout.
+2. **The template page.** Every artifact gets the same header, stat strip, and tab bar whatever it's about, and the content is squeezed into tables and cards.
+3. **The static wall.** A page that's pretty on first scroll but has nothing to operate, vary, or step through. Content that could be filtered, sorted, compared, or expanded sits frozen.
 
-The test for both: **could this layout hold a different type of content unchanged?** If yes, it came from a template, not from the content.
+The test for all three: **could this layout hold a different type of content unchanged, and does anything on it respond to the reader?** If yes, rebuild from the type's starter (§18.3) and add an interaction from §16.1.
 
 ## 13. HTML or Markdown
 
@@ -37,25 +39,26 @@ Stay in markdown for short conversational replies, code-only output, terminal in
 ## 14. Universal requirements
 
 1. **One file.** All CSS in a `<style>` block, all JS in `<script>` blocks, all graphics inline SVG. No frameworks, CDN scripts, or build step. The only external requests are the font stylesheet from §3, and the page must still read on the fallback stacks.
-2. **Declares its page type.** `<meta name="page-type" content="review">`, using a type from §17. The type decides the header, the lead element, and whether tabs or a stat strip belong.
+2. **Declares its page type.** `<meta name="page-type" content="review">`, using a type from §17. The type decides the header, the lead element, and whether tabs belong. Stat strips are optional on every type.
 3. **Leads with the type's main element.** Directly after the header comes the thing only this type of page has: the diff, the timeline, the diagram, the options side by side, the controls. Not a stat strip, not a tab bar, not a table of contents.
 4. **Short on the surface, detailed underneath.** What's visible on load is about two screens at 1440×900. The full detail is still in the page, one click away: closed `<details>` for logs, full code and appendices, expandable rows, hover or click detail on diagram nodes and chart marks. Collapse rather than cut evidence, and don't hide it behind tabs.
-5. **Answer first, in the type's form.** A PR head with the verdict, an incident head with duration and impact, a plan's summary cells, a question and a recommendation. A TL;DR paragraph where the type calls for one (§17), not on every page.
+5. **Answer first, in the type's form.** A PR head with the verdict, an incident head with duration and impact, a question and a recommendation. A TL;DR paragraph where the type calls for one (§17), not on every page.
 6. **Mobile-responsive.** Viewport meta tag. Grids collapse to one column under 720px. Nothing overflows horizontally at 400px.
-7. **Same identity, different structure.** §2 colours, §3 type, ink as the accent, colour only for meaning, light and dark themes. Every artifact looks like the same family; no two page types have the same shape.
+7. **Same identity, different structure.** §2 colours, §3 type, rounded squares, cobalt action, ink prose, colour only for meaning, light and dark themes. Every artifact looks like the same family; no two page types share a shape, and no two artifacts of the same type share a variant if a different one fits (§17.1).
 8. **Round-trips.** Anything editable has an export: "Copy as JSON", "Copy as markdown", "Copy as prompt". Without the copy step an editor is a demo.
 9. **Reduced motion honoured.**
 10. **Favicon.** Don't add a `<link rel="icon">`. The artifact server (artifacts-box) injects its own favicon into every HTML page it serves that has none, so all hosted artifacts share one icon.
-11. **Interactive and intuitive by default.** Every artifact gives the reader at least one interaction that helps with its content, not decoration:
+11. **Interactive and intuitive by default.** Every artifact gives the reader at least one interaction that helps with its content, not decoration — boards, audits, plans and editors get at least two from §16.1:
 
     | Content | Interaction |
     |---|---|
-    | Findings, items, rows | Filter by severity or status, sort, a count that updates |
-    | Diagram | Click or hover a node for its detail; highlight the path through it |
-    | Steps, timeline | Expand each step; step through with keys |
-    | Options | Toggle criteria and watch the recommendation hold or change |
-    | Numbers | Hover a mark for its exact value; switch absolute vs relative |
-    | Code, commands | Copy buttons |
+    | Findings, items, rows | Filter by severity or status, sort, a live count, expand evidence in place |
+    | Diagram | Click or hover a node for its detail; highlight the path through it; step the path |
+    | Steps, timeline | Expand each step; step through with keys; jump to an entry |
+    | Options | Toggle criteria, weight them with sliders, watch the recommendation hold or change |
+    | Numbers | Hover a mark for its exact value; switch absolute vs relative; sort bars |
+    | Code, commands | Copy buttons; toggle diff context; wrap toggle for wide lines |
+    | Tables, matrices | Sort columns, filter rows, click a row for detail, sticky header where valid |
 
     Intuitive means controls look clickable (button or chip styling, `cursor:pointer`, a visible hover and focus state), say what they do ("Show blocking only", not "Filter"), work by keyboard, and need no instructions. Everything still reads with JS off: interactions reveal or rearrange content that's already in the DOM.
 
@@ -81,71 +84,97 @@ The page type picks the shell (§17). Most pages need none of the navigation she
 
 ## 16. Structural patterns
 
-Native or CSS-only first. JS only for clipboard, live parameter binding, drag, hash sync, keyboard.
+Native or CSS-only first. JS only for clipboard, live parameter binding, drag, hash sync, keyboard, sorting.
 
 | Need | Pattern |
 |---|---|
 | Side by side | `grid-template-columns: repeat(N, 1fr); gap: 24px`, identical internal structure per column. One column under 720px |
 | Diff | `.diff > .dl` from §18.1: a grid per line (gutter + content), `add`/`del` tints, long lines **wrap** (`pre-wrap`) instead of scrolling out of sight. A finding reads top to bottom: what's wrong in one or two sentences, the diff, then "Fails when" and "Fix" side by side (`.fails-fix`). Use `.annotated` (diff beside a margin note) only when the note is five lines or fewer |
-| Risk map | One row per file, a bar or dots showing where the findings are, coloured by severity |
-| Before / after | Two columns with the same frame, the change highlighted in both |
-| Timeline | Vertical `::before` line, `::after` dot per entry, time in `label` role, blocked in `--danger`, done in `--ok` |
+| Risk map | One row per file, a bar or dots showing where the findings are, coloured by severity, click a row to jump to its finding |
+| Before / after | Two columns with the same frame, the change highlighted in both; a toggle that holds one still while the other fades is optional |
+| Timeline | Vertical 2px line, 12px rounded-square dot per entry, time in `label` role, blocked in `--danger`, done in `--ok`. Each entry can carry `<details>` with its log |
 | Milestone track | A timeline whose entries each name their output and how it's verified, with status badges |
-| Diagram | Inline `<svg>` with `viewBox`, `width: 100%`, labels in `label` role, hot path in `--accent`, a `<title>` for accessibility. Clicking a node reveals its detail |
-| Filter | `.chips[data-target]` above the items, `data-tags` on each item (§18.1 script). Chip dot in a status hue when it filters by status |
-| Numbered steps | `ol.steps > li` from §18.1: a counter badge, a one-line claim, the location, and the code in a collapsed `<details>`. Lists nested inside a step are plain lists |
+| Diagram | Inline `<svg>` with `viewBox`, `width: 100%`, labels in `label` role, hot path in `--accent`, a `<title>` for accessibility. Clicking a node reveals its detail; a step control walks the hot path |
+| Filter | `.chips[data-target]` above the items, `data-tags` on each item (§18.1 script). Chip dot in a status hue when it filters by status; a live count line beside or under the chips |
+| Numbered steps | `ol.steps > li` from §18.1: a rounded-square counter badge, a one-line claim, the location, and the code in a collapsed `<details>`. Lists nested inside a step are plain lists |
 | Controls + subject | Controls in a narrow column, the live subject large beside them, and the generated values in a code block with copy |
-| Collapsible | `<details><summary>`, closed by default |
+| Collapsible | `<details><summary>`, closed by default for appendices and logs |
 | Sticky contents | A short `nav` of jump links, `position: sticky`, for single pages over two screens |
 | Views, tabs | Radio-state engine (§18.2), only when §15 says tabs |
-| Stat strip | §7, only when §17 allows it and there are at least three real numbers the reader acts on |
-| Severity, status | Badge in a semantic colour, or a 3px left edge. Never a filled block |
+| Stat strip | §7 and §18.1; optional, never default. Only when three or more real numbers are themselves the answer and the reader acts on them; 1–2 tiles is a warning |
+| Severity, status | Tinted rounded-square badge (1.5px ink border, soft semantic tint, ink text), or a 4px left edge, or inline semantic text. Never a filled block |
+| Lead panel | `.lead-panel`: `--surface`, 2px `--rule-strong`, radius 10px, `4px 4px 0 var(--accent)` offset shadow. One or two per view, never repeated cards |
+| TL;DR | `.tldr`: `--surface`, 2px `--rule-strong` frame, 6px `--accent` left edge, radius `0 10px 10px 0`, `body-lg`. One paragraph |
+| Mark | `<mark>` with `--spot-soft` background, `--ink` text, 4px radius, 0 4px padding. One marked phrase per section |
+| Callout / note | `.note`: 4px `--warn` left edge, 8% warn tint, radius `0 10px 10px 0`, padding `12px 16px`. Holds the caveat or weak claim up front |
 | Keep context | `position: sticky; top: 0` on table headers and section nav, but not on a table inside an `overflow-x: auto` wrapper (see §7 Table) |
 | File tree, ASCII layout | A real `<pre>`, or `white-space: pre`. A plain `<div>` collapses every newline |
 | Copy button | `navigator.clipboard.writeText`, label swaps to "Copied" for 1.5 s |
 
-**CSS rules that prevent the recurring layout bugs.** Each one comes from a defect found in a shipped artifact, and `check.mjs` catches its symptom.
+### 16.1 Dynamic recipes
 
-1. **Component selectors use `>`, never a bare descendant.** `.steps li` also styles an `<li>` inside a nested `<details>`: it gets the step grid, a step number, and its text crushed into the 36 px badge column. Write `.steps > li`. Symptom caught: *text crushed into a narrow column*.
-2. **Rows with a side panel use `align-items: start`.** A grid row stretches every cell to its tallest one, so a short diff next to a long note becomes a tall, mostly empty panel. Symptom caught: *panel stretched far past its content*.
-3. **Long code lines wrap; horizontal scrolling is only for `pre`, tables, `.tbl`, and `.scroll`.** A scrolling diff hides the end of every long line, usually the part the finding is about. Symptom caught: *lines cut off inside a scrolling box*.
-4. **Grid columns that hold text are `minmax(0, 1fr)`,** so a long token wraps inside its column instead of pushing the column wider. For file paths, put `<wbr>` after each `/` so they break between segments (`phase5/<wbr>ReviewService.java`), not mid-word. Inline `code` of up to ~20 characters never wraps (base block); give longer tokens `class="long"`. Symptom caught: *short code split across two lines*.
-5. **Side-by-side only for comparable heights.** A 300 px note beside a 6-line diff leaves an empty column the height of the note. If one side is much longer, stack them: text above or below, full width. Symptom caught: *side-by-side columns of very different heights*.
-6. **SVG diagrams are laid out on a grid, not by eye.**
-   - Every label sits inside the `viewBox`; text outside it is clipped silently.
-   - A label is centred (`text-anchor="middle"`) on the connector or column it names. A left-aligned label under a centred connector reads as belonging to its neighbour.
-   - Connectors stop at a box edge and never pass through text.
-   - Text inside a box keeps at least 12 px from every edge. Make boxes wide enough for their longest label.
-   - A marker sits on the thing it qualifies: a gate goes on the arrow it gates, not floating beside it.
-   - Vertical gaps between rows stay small (about 24–32 px), so the diagram doesn't carry dead space.
-   - **A wide diagram gets a narrow layout.** Anything wider than about 600 px of content is drawn twice: the wide SVG (`.wide-only`) and a vertical one with the same boxes stacked (`.narrow-only`), swapped at 720 px. Never make a phone reader scroll a shrunken diagram sideways; the lead element must be readable at 400 px. Symptom caught: *diagram must be scrolled sideways*.
-   - Symptoms caught: *label outside the viewBox*, *connector through a label*, *label overflows its box*, *labels overlap*. Alignment and gaps are caught only in the screenshot review.
+Pick interactions that serve the content, not decoration. Every page gets at least one; boards, audits, plans, comparisons and editors get at least two. Reuse the small scripts in §18.1 rather than reinventing them.
+
+| Recipe | Content it fits | Behaviour |
+|---|---|---|
+| **Filter + live count** | Findings, audit items, triage, matrices | Chips toggle tags; items without any active tag hide; "Showing n of m" updates; clicking the active chip clears it. `aria-pressed`, works by keyboard. |
+| **Sort by column** | Tables, risk maps, rankings | Header buttons toggle ascending/descending, `aria-sort`, arrow glyph (text, not emoji), stable for ties. Numbers sort numerically via `data-value`. |
+| **Expand in place** | Findings, steps, timeline entries | `<details>` holds the evidence, or a row click reveals the diff/log directly under the row. Closed detail is not missing detail. |
+| **Step through** | Diagrams, timelines, walkthroughs, plans | Prev/next controls move a `data-current` index across a list; the current item gets an accent edge, the rest muted; arrow keys work; `aria-current="step"`. |
+| **Weight criteria** | Option comparisons, planning tradeoffs | One range input per criterion (0–3), weights drive a visible score per option and a recommendation line; reset button. Values in text beside bars, never colour alone. |
+| **Toggle lens** | Charts, before/after, reports | Toggle between absolute/relative, light/compact, or current/proposed; the DOM holds both, CSS/JS switches one hidden. State named on the button. |
+| **Scrub a value** | Numbers, performance, prototypes | Range input or timeline slider updates bars, readouts and a target marker live; readouts use tabular figures; keyboard arrows work. |
+| **Inspect on hover/focus** | Charts, diagrams, heatmaps | Focusable marks (`tabindex="0"`) show a detail popover on hover/focus; detail also listed in a table below for touch and screen readers. |
+| **Drag to reorder** | Plans, triage, editors | Draggable rows or buttons (move up/down) update order; export includes the new order. Always keep keyboard-accessible up/down buttons. |
+| **Copy / export** | Code, prompts, JSON, lists | Copy button with "Copied" feedback; editors also show the generated export in a `<pre>` or download link. |
 
 ## 17. Page types
 
 Pick the type first. It sets everything below. The examples at [thariqs.github.io/html-effectiveness](https://thariqs.github.io/html-effectiveness/) show each type done well. They use another palette; copy the structure, not the styling.
 
-| Type (`page-type`) | Header | Leads with | Shell | Tabs | Stat strip | Example |
-|---|---|---|---|---|---|---|
-| `exploration` (options, brainstorm) | The question and the decision criteria | The options side by side, identical sections per option: problem, sketch, fit, one risk | Single, or Board for 4+ | No | No | 01, 02 |
-| `plan` | Eyebrow (ticket), the ask in one line, 3–4 summary cells (target, phases, blocked) | Milestone track: each milestone's output and verification | Single | Only for 2–3 big separate views (e.g. current vs proposed) | Summary cells only | 16 |
-| `review` (PR, branch, adversarial) | PR head: repo, `base...head`, author, +/−, verdict badge | Findings by severity, each pinned to its diff lines; a risk map for 4+ files | Single, or Split for 6+ files | No | No | 03 |
-| `pr-writeup` | PR head, the motivation in two sentences | Before / after | Single | No | No | 17 |
-| `explainer` (module map, feature, concept) | Repo or topic line and a one-sentence summary | The diagram (with the hot path), or an interactive demo for a concept | Single | No | No | 04, 14, 15 |
-| `incident` | Incident ID, severity, duration, TL;DR | The timeline | Single with sticky contents | No | No | 12 |
-| `status` | Period and a TL;DR | Blockers with owners, and the stat strip | Single | No | Yes | 11 |
-| `audit` (inventory, cleanup, assessment) | The question and the verdict | A board or matrix of items by verdict (keep, change, remove), each with evidence | Board or Single | When there are separate dimensions | If the counts are real | — |
-| `design-system` | System name and source paths | Tokens rendered as themselves | Sidebar | Rail | No | 05, 06 |
-| `prototype` (animation, interaction) | One line on what's being tuned | The controls and the live subject | Single or Split | No | No | 07, 08 |
-| `diagram` (figure sheet, flowchart) | Title | The figures, each with a copy-SVG button | Single | No | No | 10, 13 |
-| `editor` (triage, flags, prompt tuner) | The task and the export button | The editing controls | Single or Board | No | No | 18, 19, 20 |
-| `deck` | Title slide | One idea per slide | Deck | No | No | 09 |
+| Type (`page-type`) | Header | Leads with | Shell | Tabs | Example |
+|---|---|---|---|---|---|
+| `exploration` (options, brainstorm) | The question and the decision criteria | The options side by side, identical sections per option: problem, sketch, fit, one risk; or weighted scorecard | Single, or Board for 4+ | No | 01, 02 |
+| `plan` | Kicker (ticket), the ask in one line (optional summary cells only when the numbers are real) | Milestone track: each milestone's output and verification | Single | Only for 2–3 big separate views (e.g. current vs proposed) | 16 |
+| `review` (PR, branch, adversarial) | PR head: repo, `base...head`, author, +/−, verdict badge | Findings by severity, each pinned to its diff lines; a risk map for 4+ files | Single, or Split for 6+ files | No | 03 |
+| `pr-writeup` | PR head, the motivation in two sentences | Before / after | Single | No | 17 |
+| `explainer` (module map, feature, concept) | Repo or topic line and a one-sentence summary | The diagram (with the hot path), or an interactive demo for a concept | Single | No | 04, 14, 15 |
+| `incident` | Incident ID, severity, duration, TL;DR | The timeline | Single with sticky contents | No | 12 |
+| `status` | Period and a TL;DR | Blockers with owners | Single | No | 11 |
+| `audit` (inventory, cleanup, assessment) | The question and the verdict | A board or matrix of items by verdict (keep, change, remove), each with evidence | Board or Single | When there are separate dimensions | — |
+| `design-system` | System name and source paths | Tokens rendered as themselves | Sidebar | Rail | 05, 06 |
+| `prototype` (animation, interaction) | One line on what's being tuned | The controls and the live subject | Single or Split | No | 07, 08 |
+| `diagram` (figure sheet, flowchart) | Title | The figures, each with a copy-SVG button | Single | No | 10, 13 |
+| `editor` (triage, flags, prompt tuner) | The task and the export button | The editing controls | Single or Board | No | 18, 19, 20 |
+| `deck` | Title slide | One idea per slide | Deck | No | 09 |
 
-**The lead element is required** and must appear on the first screen. `check.mjs` fails a page whose declared type's lead element is missing or starts below the first 1.25 screens. It warns when tabs or a stat strip appear on a type that doesn't call for them.
+**The lead element is required** and must appear on the first screen. `check.mjs` fails a page whose declared type's lead element is missing or starts below the first 1.25 screens. It warns when tabs appear on a single-view type.
+
+**Stat strips are optional furniture, never a page-type default.** Add one only when three or more real numbers are themselves the answer and the reader would act on them; otherwise leave it out and let the lead element carry the figures. Never make a stat strip the lead element unless the type's variant explicitly says the numbers are the answer (`status`, incident poster). `check.mjs` warns on a 1–2 tile strip.
+
+### 17.1 Composition variants
+
+Same identity, different skeleton. Pick a variant **before** writing markup; if the last artifact you saw of this type used one, choose another unless the content truly forces it. The lead selector in each row satisfies `check.mjs`.
+
+| Type | Variants (pick one; alternate with the last one used) | Skeleton cues |
+|---|---|---|
+| `exploration` | **Columns** (`.options`), **Scorecard** (`.board`), **Weighted sheet** (`.options` + `.controls`) | Columns: one frame per option, same subsections in the same order, hard offset shadow only on the recommended column. Scorecard: criteria down the side, options across, cells badges + numbers; click a header to sort. Weighted: criteria weight sliders above, live scores under each option, pick marked. |
+| `plan` | **Milestone track** (`.milestones`), **Phase sheet** (`.milestones` + tabs), **Timeline** (`.timeline`), **Briefing** (`.milestones` + `.lead-panel`) | Track: vertical milestones with output + verification, status badge. Sheet: 2–3 phase tabs, each a two-column deliverables/checks grid. Timeline: dated entries with owners. Briefing: one lead panel with the ask and target, compact phase rows under. |
+| `review` | **Diff-first** (`.findings`), **Board** (`.findings` columns), **Split** (`.findings` + file list), **Annotated** (`.diff` + `.annotated`) | Diff-first: severity chips + finding cards with diff and fails/fix. Board: blocking / at-risk columns, each finding compact with expand diff. Split: 280px file nav, findings for selected file. Annotated: one large diff with short margin notes. |
+| `pr-writeup` | **Before / after** (`.before-after`), **Motivation + diff** (`.diff`), **Checklist sheet** (`.before-after` + `.lead-panel`) | Before/after: two identical frames, change highlighted. Diff: two-sentence motivation, then the diff panels. Checklist: lead panel with risk + verification steps, before/after folded underneath. |
+| `explainer` | **Diagram-first** (`.diagram`), **Stepper** (`.demo`), **Live simulator** (`.demo`), **Annotated figure** (`.diagram`) | Diagram-first: full-width SVG hot path, click nodes for detail. Stepper: one stage visible at a time, prev/next + step dots. Simulator: inputs left, live state visual right, generated value/explanation below. Annotated: figure + numbered callouts below. |
+| `incident` | **Timeline** (`.timeline`), **Poster** (`.timeline` + `.stats`), **Briefing** (`.timeline` + `.tldr`) | Timeline: vertical events with status, expand logs. Poster: TL;DR + stats row (duration, impact, detection), compact timeline under. Briefing: one-sentence impact, root cause panel, timeline as expandable entries. |
+| `status` | **Front page** (`.stats` + `.blockers`), **Board** (`.blockers` columns: blocked / at risk / done), **Digest** (`.blockers` + `.tldr`) | Front page: lead numbers, blockers with owners, done items collapsed. Board: kanban-like columns, each item a compact row with owner + next step. Digest: TL;DR, three-column summary, blockers table with owners; filters by status. |
+| `audit` | **Board** (`.board`), **Matrix** (`.matrix`), **Ledger** (`.matrix` + `.stats`) | Board: verdict columns with item cards and evidence. Matrix: items × criteria table with status badges, filter chips, sortable columns. Ledger: counts strip, dense table with expandable evidence rows. |
+| `design-system` | **Specimen sheet** (`.specimen`), **Sidebar reference** (`.swatch`/`.token`) | Specimen: type scale, palette swatches, spacing/radius/shadow specimens, component states in a responsive grid. Sidebar: rail of categories, one specimen group at a time. |
+| `prototype` | **Workbench** (`.controls`), **Split subject** (`.controls` + `.editor`), **Tuner board** (`.controls` + `.editor`) | Workbench: controls left, live subject right, readouts + copy under. Split: master variants in left rail, large live subject right. Tuner: sliders and toggles above a grid of small live previews; presets copyable. |
+| `diagram` | **Figure sheet** (`.diagram`), **Split walkthrough** (`.diagram` + `.steps`) | Figure sheet: numbered figures with captions and copy-SVG buttons, responsive SVG pair for narrow widths. Walkthrough: figure sticky on one side, steps on the other; clicking a step highlights the matching node. |
+| `editor` | **Triage board** (`.controls`/`.editor`), **Workbench** (`.editor` split list + detail), **Inline table** (`.controls` + `.editor` table) | Board: buckets as columns, draggable cards, filters, export. Workbench: list left, form/detail right, actions persist locally, export JSON. Inline table: editable cells, keyboard navigation, bulk actions, export. |
+| `deck` | **Poster slide** (`.slide`), **Split slide** (`.slide` two-column), **Statement slide** (`.slide`) | Poster: one large display headline + 1–2 stats per slide. Split: text left, diagram/chart right. Statement: one sentence + one graphic; progress dots and counter; arrow keys. |
 
 ## 18. Base block and starters
 
-§18.1 is the only part every artifact shares: tokens, fonts, base elements, and components. §18.2 is added only for tabbed pages. §18.3 gives each page type its header and lead element. Start from the starter for your type, not from another artifact.
+§18.1 is the only part every artifact shares: tokens, fonts, base elements, and components. §18.2 is added only for tabbed pages. §18.3 gives each page type its header and lead element. Start from the starter for your type and a variant from §17.1, not from another artifact.
 
 ### 18.1 Base block
 
@@ -159,112 +188,173 @@ Pick the type first. It sets everything below. The examples at [thariqs.github.i
 <title>{{Title}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --page:#fafafa; --surface:#ffffff; --well:#f4f4f5; --rule:#ebebeb; --rule-strong:#d4d4d8;
-    --ink:#171717; --ink-soft:#52525b; --ink-faint:#80808a;
-    --accent:#171717; --accent-active:#000; --accent-soft:rgba(23,23,23,.08); --on-accent:#fff;
-    --danger:#c0172f; --warn:#a35200; --ok:#157f3c;
-    --sans:"Geist","Inter","Segoe UI",-apple-system,system-ui,sans-serif;
-    --mono:"Geist Mono","JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+    --page:#f7f7f5; --surface:#ffffff; --well:#f0f0ee; --rule:#e2e2df; --rule-strong:#1c1915;
+    --ink:#1c1915; --ink-soft:#5b5245; --ink-faint:#857a69;
+    --accent:#2b4bff; --accent-active:#1e3ae0; --accent-soft:rgba(43,75,255,.10); --on-accent:#ffffff;
+    --spot:#ff5fa2; --spot-soft:#ffd2df;
+    --danger:#c0392b; --danger-soft:#ffd2df; --on-danger:#fff;
+    --warn:#8f5a00; --warn-soft:#ffe6b8;
+    --ok:#1f7a4d; --ok-soft:#cfe8d8;
+    --display:"Bricolage Grotesque","Inter Tight",system-ui,sans-serif;
+    --display-weight:700; --h1-track:-.03em; --h2-track:-.025em;
+    --sans:"Inter Tight","Inter","Segoe UI",-apple-system,system-ui,sans-serif;
+    --mono:"JetBrains Mono","IBM Plex Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+    --shadow-control:2px 2px 0 var(--spot);
+    --shadow-panel:4px 4px 0 var(--accent);
   }
-  :root { color-scheme: light dark; } :root[data-theme="light"] { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }   /* native scrollbars and form controls follow the theme */
+  :root { color-scheme:light dark; }
+  :root[data-theme="light"] { color-scheme:light; }
+  :root[data-theme="dark"] { color-scheme:dark; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --page:#0a0a0a; --surface:#111111; --well:#1a1a1a; --rule:#242424; --rule-strong:#3a3a3a;
-    --ink:#ededed; --ink-soft:#a1a1a1; --ink-faint:#7a7a82;
-    --accent:#ededed; --accent-active:#fff; --accent-soft:rgba(237,237,237,.12); --on-accent:#0a0a0a;
-    --danger:#ff6b6b; --warn:#f2a33a; --ok:#4ac776;
+    --page:#0b0f16; --surface:#111a28; --well:#151f30; --rule:#243149; --rule-strong:#44546f;
+    --ink:#f1f5fb; --ink-soft:#aab8cf; --ink-faint:#8b9dbb;
+    --accent:#6b9bff; --accent-active:#8fb5ff; --accent-soft:rgba(107,155,255,.14); --on-accent:#0b0f16;
+    --spot:#ff5fa2; --spot-soft:rgba(255,95,162,.22);
+    --danger:#ff7b86; --danger-soft:rgba(255,123,134,.18); --on-danger:#0b0f16;
+    --warn:#ffb454; --warn-soft:rgba(255,180,84,.16);
+    --ok:#4fd39a; --ok-soft:rgba(79,211,154,.16);
   } }
   :root[data-theme="dark"] {
-    --page:#0a0a0a; --surface:#111111; --well:#1a1a1a; --rule:#242424; --rule-strong:#3a3a3a;
-    --ink:#ededed; --ink-soft:#a1a1a1; --ink-faint:#7a7a82;
-    --accent:#ededed; --accent-active:#fff; --accent-soft:rgba(237,237,237,.12); --on-accent:#0a0a0a;
-    --danger:#ff6b6b; --warn:#f2a33a; --ok:#4ac776;
+    --page:#0b0f16; --surface:#111a28; --well:#151f30; --rule:#243149; --rule-strong:#44546f;
+    --ink:#f1f5fb; --ink-soft:#aab8cf; --ink-faint:#8b9dbb;
+    --accent:#6b9bff; --accent-active:#8fb5ff; --accent-soft:rgba(107,155,255,.14); --on-accent:#0b0f16;
+    --spot:#ff5fa2; --spot-soft:rgba(255,95,162,.22);
+    --danger:#ff7b86; --danger-soft:rgba(255,123,134,.18); --on-danger:#0b0f16;
+    --warn:#ffb454; --warn-soft:rgba(255,180,84,.16);
+    --ok:#4fd39a; --ok-soft:rgba(79,211,154,.16);
   }
   @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
 
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--page); color:var(--ink); font:17px/1.6 var(--sans);
+  body { margin:0; background:var(--page); color:var(--ink); font:17px/1.65 var(--sans);
          font-kerning:normal; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
-  body.tool { font:15px/1.5 var(--sans); }          /* reviews, editors, prototypes, audits */
+  body.tool { font:15px/1.55 var(--sans); }
   .page { max-width:1100px; margin:0 auto; padding:40px 32px 56px; }
-  header.page-head { margin:0 0 32px; }
+  header.page-head { margin:0 0 32px; padding-bottom:20px; border-bottom:2px solid var(--rule-strong); }
   section { margin:0 0 40px; }
-
-  h1,h2 { font-family:var(--sans); font-weight:600; }
-  h1 { font-size:34px; line-height:1.15; letter-spacing:-.035em; margin:0 0 6px; }
-  h2 { font-size:26px; line-height:1.2; letter-spacing:-.025em; margin:0 0 12px; }
-  h3 { font:600 17px/1.35 var(--sans); letter-spacing:-.01em; margin:0 0 8px; }
-  p { margin:0 0 12px; }
-  a { color:var(--accent); text-decoration-color:color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset:3px; }   /* links are ink, so the underline is what marks them */
+  a { color:var(--accent); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset:3px; }
   a:hover { text-decoration-color:var(--accent); }
-  .meta { font:13px/1.5 var(--sans); color:var(--ink-faint); }
-  .label, .eyebrow { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); }
-  .badge { display:inline-block; font:500 12px/1 var(--sans); padding:4px 8px; border-radius:999px; color:var(--ink-soft); white-space:nowrap;
-           background:color-mix(in srgb, currentColor 10%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
-  .blocking { color:var(--danger); } .attention { color:var(--warn); } .safe { color:var(--ok); } .question { color:var(--accent); }
-  code,pre { font-family:var(--mono); font-size:13px; font-variant-ligatures:none; background:var(--well); border-radius:6px; }
-  code { padding:2px 5px; white-space:nowrap; }                 /* short tokens (flags, names) never split: "-" / "e" */
-  code.long { white-space:normal; overflow-wrap:anywhere; }     /* long tokens (paths, dotted names) may wrap inside narrow columns */
-  pre { padding:16px; overflow-x:auto; line-height:1.55; position:relative; }
-  pre code { padding:0; background:none; overflow-wrap:normal; }
-  button { font:500 15px var(--sans); color:var(--ink); background:var(--surface); border:1px solid var(--rule-strong); border-radius:6px; padding:0 16px; height:36px; cursor:pointer; }
-  button:active { background:var(--well); transform:scale(.98); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  button:hover { border-color:var(--ink-faint); }
-  button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
-  /* Filter chips (§14.11): <div class="chips" data-target=".finding"><button class="chip" data-filter="blocking" aria-pressed="false">…</button></div>
-     filter items carrying data-tags="blocking …". */
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
-  .chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:999px; font:500 12.5px/1 var(--sans); color:var(--ink-soft); }
-  .chip[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
-  .chip > .n { color:var(--ink-faint); font-variant-numeric:tabular-nums; }
-  .chip.dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--c, var(--ink-faint)); flex:none; }
-  [hidden] { display:none !important; }
-  .copy { position:absolute; top:8px; right:8px; height:28px; padding:0 10px; font-size:13px; }
-  details { border:1px solid var(--rule); border-radius:8px; padding:0 16px; margin:12px 0; background:var(--surface); font:15px/1.5 var(--sans); }
-  summary { cursor:pointer; padding:12px 0; font:600 15px var(--sans); }
-  .tbl { overflow-x:auto; border:1px solid var(--rule); border-radius:8px; background:var(--surface); }
-  table { font:13px/1.5 var(--sans); border-collapse:collapse; width:100%; }
-  th { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule-strong); background:var(--page); }
-  td { padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
-  td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  svg text { font-family:var(--sans); fill:var(--ink-soft); }
 
-  /* Lead-element components (§16). Selectors use ">" so nested lists and blocks inside them don't inherit layout or counters. */
-  .annotated { display:grid; grid-template-columns:minmax(0,1fr) 300px; align-items:start; }   /* code or figure + a SHORT margin note (≤ 5 lines) */
-  .annotated > .note { padding:14px 16px; border-left:1px solid var(--rule); font:14px/1.5 var(--sans); }
-  .diff { font:12.5px/20px var(--mono); font-variant-ligatures:none; background:var(--surface); padding:8px 0; }
-  .diff > .dl { display:grid; grid-template-columns:48px minmax(0,1fr); white-space:pre-wrap; overflow-wrap:anywhere; }   /* long lines wrap, never clip */
+  h1,h2 { font-family:var(--display); font-weight:var(--display-weight); }
+  h1 { font-size:36px; line-height:1.1; letter-spacing:var(--h1-track); margin:0 0 8px; }
+  h2 { font-size:26px; line-height:1.18; letter-spacing:var(--h2-track); margin:0 0 12px; }
+  h3 { font:600 17.5px/1.35 var(--sans); letter-spacing:-.01em; margin:0 0 8px; }
+  p { margin:0 0 12px; }
+  mark { background:var(--spot-soft); color:var(--ink); border-radius:4px; padding:0 4px; }
+  .lead { font-size:17px; line-height:1.65; }
+  .meta { font-size:13px; line-height:1.5; color:var(--ink-faint); }
+  .label, .eyebrow { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); }
+  .kicker { font:500 10px/1.25 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 8px; }
+  .kicker::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--spot); margin-right:8px; vertical-align:0; }
+
+  /* Buttons: rounded squares (8px). Primary is ink with a pink hard offset shadow and presses 1px. */
+  button { font:500 15px/1 var(--sans); color:var(--ink); background:transparent; border:1.5px solid var(--rule-strong); border-radius:8px; padding:0 16px; height:36px; cursor:pointer; transition:background-color 120ms,color 120ms,border-color 120ms,transform 120ms,box-shadow 120ms; }
+  button:hover { border-color:var(--accent); }
+  button:active { background:var(--well); }
+  button.primary { background:var(--ink); color:var(--on-accent); border-color:var(--ink); box-shadow:var(--shadow-control); }
+  button.primary:hover { border-color:var(--ink); }
+  button.primary:active { transform:translate(1px,1px); background:var(--ink); box-shadow:1px 1px 0 var(--spot); }
+  button.ghost { border-color:transparent; color:var(--ink-soft); }
+  button.ghost:hover { color:var(--ink); }
+  button.danger { background:var(--danger); color:var(--on-danger); border-color:var(--danger); }
+  button.small { height:28px; padding:0 10px; font-size:13px; }
+  button[disabled] { opacity:.5; cursor:not-allowed; }
+
+  input, select, textarea { font:15px/1.4 var(--sans); color:var(--ink); background:var(--surface); border:1.5px solid var(--rule-strong); border-radius:8px; padding:0 12px; height:36px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft); }
+  input[type="range"] { padding:0; height:auto; border:0; background:transparent; accent-color:var(--accent); }
+
+  /* Badges: rounded square (6px), 1.5px ink border, soft semantic tint, ink text. One class sets the tint. */
+  .badge { display:inline-block; font:600 11.5px/1.3 var(--sans); padding:3px 8px; border-radius:6px; border:1.5px solid var(--ink); background:var(--well); color:var(--ink); white-space:nowrap; vertical-align:1px; }
+  .badge.blocking { background:var(--danger-soft); }
+  .badge.attention { background:var(--warn-soft); }
+  .badge.safe { background:var(--ok-soft); }
+  .badge.question, .badge.accent { background:var(--accent-soft); }
+  .blocking { color:var(--danger); } .attention { color:var(--warn); } .safe { color:var(--ok); } .question { color:var(--accent); }
+
+  code, pre { font-family:var(--mono); font-size:13px; font-variant-ligatures:none; background:var(--well); }
+  code { padding:2px 5px; border-radius:4px; white-space:nowrap; }
+  code.long { white-space:normal; overflow-wrap:anywhere; }
+  pre { padding:14px 16px; border:1.5px solid var(--rule-strong); border-radius:8px; overflow-x:auto; line-height:1.55; position:relative; margin:0 0 12px; }
+  pre code { padding:0; background:none; overflow-wrap:normal; border-radius:0; }
+
+  .tldr { background:var(--surface); border:2px solid var(--rule-strong); border-left:6px solid var(--accent); border-radius:0 10px 10px 0; padding:16px 20px; font-size:17px; line-height:1.65; margin:0 0 16px; }
+  .tldr p:last-child { margin-bottom:0; }
+  .lead-panel { background:var(--surface); border:2px solid var(--rule-strong); border-radius:10px; padding:20px 24px; box-shadow:var(--shadow-panel); margin:0 0 24px; }
+  .note { margin:12px 0; padding:12px 16px; border-left:4px solid var(--warn); border-radius:0 10px 10px 0; background:color-mix(in srgb, var(--warn) 8%, transparent); font-size:15px; line-height:1.55; }
+  .note.accent { border-left-color:var(--accent); background:var(--accent-soft); }
+
+  .scroll { overflow-x:auto; }
+  .tbl { overflow-x:auto; border:2px solid var(--rule-strong); border-radius:10px; background:var(--surface); margin:0 0 16px; }
+  table { font:13px/1.5 var(--sans); border-collapse:collapse; width:100%; }
+  th { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); text-align:left; padding:10px 12px; border-bottom:2px solid var(--rule-strong); background:var(--page); white-space:nowrap; }
+  td { padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  th button.sort { height:auto; border:0; padding:0; background:none; font:inherit; color:inherit; display:inline-flex; gap:4px; align-items:center; }
+  th button.sort:hover { color:var(--ink); border:0; }
+  th[aria-sort="ascending"] button.sort::after { content:" up"; font-size:10px; }
+  th[aria-sort="descending"] button.sort::after { content:" down"; font-size:10px; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; align-items:center; }
+  .chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:6px; border:1.5px solid var(--rule-strong); background:transparent; font:500 12.5px/1 var(--sans); color:var(--ink); }
+  .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+  .chip[aria-pressed="true"]:hover { border-color:var(--accent); }
+  .chip > .n { color:var(--ink-faint); font:500 10.5px/1 var(--mono); font-variant-numeric:tabular-nums; }
+  .chip[aria-pressed="true"] > .n { color:var(--on-accent); opacity:.75; }
+  .chip.dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--c, var(--ink-faint)); flex:none; }
+  .count { margin:0 0 12px; font-size:12.5px; color:var(--ink-soft); }
+
+  details { border:2px solid var(--rule-strong); border-radius:10px; padding:0 16px; margin:12px 0; background:var(--surface); font:15px/1.55 var(--sans); overflow:hidden; }
+  details summary { cursor:pointer; padding:12px 0 12px 22px; font-weight:600; list-style:none; position:relative; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::before { content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-right:1.5px solid var(--ink-soft); border-bottom:1.5px solid var(--ink-soft); transform:rotate(-45deg); transition:transform 120ms; }
+  details[open] summary::before { transform:rotate(45deg); border-color:var(--accent); }
+  details .body { padding:0 0 14px; }
+
+  .copy { position:absolute; top:8px; right:8px; height:28px; padding:0 10px; font-size:13px; }
+  [hidden] { display:none !important; }
+
+  /* Lead-element components (§16). Selectors use ">" so nested lists don't inherit layout or counters. */
+  .annotated { display:grid; grid-template-columns:minmax(0,1fr) 300px; align-items:start; gap:0; }
+  .annotated > .note { margin:0; padding:14px 16px; border-radius:0; border-left:1px solid var(--rule); border-top:0; background:transparent; font-size:14px; }
+  .diff { font:12.5px/20px var(--mono); font-variant-ligatures:none; background:var(--surface); border:2px solid var(--rule-strong); border-radius:10px; padding:8px 0; overflow:hidden; margin:0 0 12px; }
+  .diff > .dl { display:grid; grid-template-columns:48px minmax(0,1fr); white-space:pre-wrap; overflow-wrap:anywhere; padding:0 12px 0 0; }
   .diff > .dl > .ln { color:var(--ink-faint); text-align:right; padding-right:10px; user-select:none; }
-  .diff > .dl.add { background:color-mix(in srgb, var(--ok) 10%, transparent); }
-  .diff > .dl.del { background:color-mix(in srgb, var(--danger) 10%, transparent); }
+  .diff > .dl.add { background:color-mix(in srgb, var(--ok) 12%, transparent); }
+  .diff > .dl.del { background:color-mix(in srgb, var(--danger) 12%, transparent); }
   .diff > .dl.hunk { color:var(--ink-soft); background:var(--well); }
   .diff > .dl.hit { box-shadow:inset 3px 0 var(--warn); }
-  ol.steps { list-style:none; padding:0; margin:0; counter-reset:step; border-top:1px solid var(--rule); }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:step; border-top:2px solid var(--rule-strong); }
   ol.steps > li { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; padding:16px 0; border-bottom:1px solid var(--rule); counter-increment:step; }
-  ol.steps > li::before { content:counter(step); font:600 13px/28px var(--sans); text-align:center; width:28px; height:28px; border-radius:50%; border:1px solid var(--rule-strong); color:var(--ink-soft); }
-  .timeline { position:relative; padding-left:28px; }
+  ol.steps > li::before { content:counter(step); font:600 13px/28px var(--sans); text-align:center; width:28px; height:28px; border-radius:6px; border:1.5px solid var(--rule-strong); color:var(--ink-soft); }
+  ol.steps > li.done::before { background:var(--ok-soft); border-color:var(--ok); color:var(--ink); }
+  ol.steps > li.now::before { background:var(--ink); border-color:var(--ink); color:var(--on-accent); }
+  .timeline { position:relative; padding-left:28px; margin:0 0 16px; }
   .timeline::before { content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px; background:var(--rule-strong); }
   .timeline > .entry { position:relative; padding:0 0 20px; }
-  .timeline > .entry::before { content:""; position:absolute; left:-27px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--surface); border:2px solid var(--rule-strong); }
-  .timeline > .entry.done::before { background:var(--ok); border-color:var(--ok); } .timeline > .entry.blocked::before { border-color:var(--danger); }
-  .fails-fix { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 24px; }   /* two short, comparable blocks under a diff */
+  .timeline > .entry::before { content:""; position:absolute; left:-27px; top:6px; width:12px; height:12px; border-radius:3px; background:var(--surface); border:2px solid var(--rule-strong); }
+  .timeline > .entry.done::before { background:var(--ok); border-color:var(--ok); }
+  .timeline > .entry.blocked::before { border-color:var(--danger); }
+  .fails-fix { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 24px; margin:12px 0 0; }
   .fails-fix > div > .label { display:block; margin:0 0 4px; }
-  .scroll { overflow-x:auto; }   /* the only non-table place horizontal scrolling is allowed */
-  .narrow-only { display:none; }   /* pair a wide diagram (.wide-only) with a vertical one (.narrow-only) */
+  .narrow-only { display:none; }
 
   /* Opt-in pieces: keep only what the page uses. */
-  .tldr { border-left:3px solid var(--accent); background:var(--surface); padding:14px 20px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:8px; overflow:hidden; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--rule); border:2px solid var(--rule-strong); border-radius:10px; overflow:hidden; margin:0 0 16px; }
   .stat { background:var(--surface); padding:14px 16px; }
-  .stat .n { font:600 28px/1.1 var(--sans); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .stat.key { background:var(--accent-soft); }
+  .stat .n { font-family:var(--display); font-weight:var(--display-weight); font-size:30px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
   .stat .l { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); margin-top:6px; }
 
-  @media (max-width:720px) { .wide-only { display:none; } .narrow-only { display:block; } }
-  @media (max-width:900px) { .annotated, .fails-fix { grid-template-columns:1fr; } .annotated > .note { border-left:0; border-top:1px solid var(--rule); } }
-  @media (max-width:720px) { .page { padding:24px 16px 40px; } h1 { font-size:28px; }
+  @media (max-width:900px) { .annotated { grid-template-columns:1fr; } .annotated > .note { border-left:0; border-top:1px solid var(--rule); } }
+  @media (max-width:720px) { .wide-only { display:none; } .narrow-only { display:block; }
+    .page { padding:24px 16px 40px; } h1 { font-size:28px; }
+    .fails-fix { grid-template-columns:1fr; }
     .stats { grid-template-columns:1fr 1fr; } .stat:last-child:nth-child(odd) { grid-column:1 / -1; } }
 </style>
 </head>
@@ -274,17 +364,27 @@ Pick the type first. It sets everything below. The examples at [thariqs.github.i
 </div>
 <script>
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
-    navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText);
+    const el = document.getElementById(b.dataset.copy);
+    navigator.clipboard.writeText(el.innerText);
     const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1500);
   }));
-  // Filter chips: one active chip per group; clicking it again shows everything.
+  // Filter chips: one active chip per group; clicking it again shows everything. Updates [data-count] with "Showing n of m".
+  function updateCounts() {
+    document.querySelectorAll('.chips[data-target]').forEach(group => {
+      const items = [...document.querySelectorAll(group.dataset.target)];
+      const out = group.dataset.count && document.querySelector(group.dataset.count);
+      if (out) out.textContent = `Showing ${items.filter(el => !el.hidden).length} of ${items.length}`;
+    });
+  }
   document.querySelectorAll('.chips[data-target]').forEach(group => group.addEventListener('click', e => {
     const chip = e.target.closest('.chip'); if (!chip) return;
     const on = chip.getAttribute('aria-pressed') !== 'true';
     group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip && on)));
     document.querySelectorAll(group.dataset.target).forEach(el =>
       el.hidden = on && !(el.dataset.tags || '').split(' ').includes(chip.dataset.filter));
+    updateCounts();
   }));
+  updateCounts();
 </script>
 </body>
 </html>
@@ -295,19 +395,18 @@ Pick the type first. It sets everything below. The examples at [thariqs.github.i
 ```html
 <style>
   .nav-radio { position:absolute; opacity:0; pointer-events:none; }
-  .tabs { position:sticky; top:0; z-index:2; display:flex; gap:4px; background:var(--page); border-bottom:1px solid var(--rule); overflow-x:auto; overflow-y:hidden; scrollbar-width:none; margin:0 0 32px; }
+  .tabs { position:sticky; top:0; z-index:2; display:flex; gap:4px; background:var(--page); border-bottom:2px solid var(--rule-strong); overflow-x:auto; overflow-y:hidden; scrollbar-width:none; margin:0 0 32px; }
   .tabs::-webkit-scrollbar { display:none; }
-  .tabs label { display:flex; align-items:center; gap:8px; padding:10px 14px; margin-bottom:-1px; cursor:pointer; white-space:nowrap; font:500 15px/1.3 var(--sans); color:var(--ink-soft); border-bottom:2px solid transparent; }
+  .tabs label { display:flex; align-items:center; gap:8px; padding:10px 14px; margin-bottom:-2px; cursor:pointer; white-space:nowrap; font:500 15px/1.3 var(--sans); color:var(--ink-soft); border-bottom:2px solid transparent; }
   .view { display:none; animation:fade 200ms cubic-bezier(.16,1,.3,1); } @keyframes fade { from { opacity:0; } }
-  .takeaway { font:15px/1.5 var(--sans); color:var(--ink-soft); margin:0 0 24px; }
-  /* one line per view in each block */
+  .takeaway { font:15px/1.55 var(--sans); color:var(--ink-soft); margin:0 0 24px; }
   #v-a:checked ~ .page #a, #v-b:checked ~ .page #b { display:block; }
-  #v-a:checked ~ .page label[for="v-a"], #v-b:checked ~ .page label[for="v-b"] { color:var(--ink); border-bottom-color:var(--accent); }
+  #v-a:checked ~ .page label[for="v-a"], #v-b:checked ~ .page label[for="v-b"] { color:var(--ink); font-weight:600; border-bottom-color:var(--accent); }
 </style>
 <!-- radios go before .page: <input class="nav-radio" type="radio" name="view" id="v-a" checked> -->
 <script>
   const radios = [...document.querySelectorAll('.nav-radio')];
-  const fromHash = () => { const r = location.hash && document.getElementById(location.hash.slice(1)); if (r) r.checked = true; };
+  const fromHash = () => { const r = location.hash && document.getElementById(location.hash.slice(1)); if (r && r.classList.contains('nav-radio')) r.checked = true; };
   addEventListener('hashchange', fromHash); fromHash();
   radios.forEach(r => r.addEventListener('change', () => history.replaceState(null, '', '#' + r.id)));
   addEventListener('keydown', e => { if (e.target.matches('input, textarea, select')) return;
@@ -317,20 +416,21 @@ Pick the type first. It sets everything below. The examples at [thariqs.github.i
 
 ### 18.3 Starters
 
-Each starter is the header plus the lead element for one type. Add the CSS each one needs from §16. Keep the header as small as the type allows.
+Each starter is the header plus the lead element for one type. Pick a variant from §17.1, add the CSS each one needs from §16, and keep the header as small as the type allows.
 
-**`review`**, a PR head then findings on the diff:
+**`review`**, a PR head then findings on the diff (diff-first variant shown; board/split/annotated in §17.1):
 ```html
 <header class="page-head">
-  <div class="eyebrow">{{repo}} · {{base}}...{{head}}</div>
+  <div class="kicker">{{repo}} · {{base}}...{{head}}</div>
   <h1>{{PR title}}</h1>
   <p class="meta">{{author}} · {{n}} files · <span class="safe">+{{add}}</span> <span class="blocking">−{{del}}</span> · <span class="badge blocking">request changes</span></p>
 </header>
 <section class="findings">                      <!-- lead element -->
-  <div class="chips" data-target=".finding">
+  <div class="chips" data-target=".finding" data-count="#findings-count">
     <button class="chip dot" style="--c:var(--danger)" data-filter="blocking" aria-pressed="false">Blocking <span class="n">{{n}}</span></button>
     <button class="chip dot" style="--c:var(--warn)" data-filter="risk" aria-pressed="false">At risk <span class="n">{{n}}</span></button>
   </div>
+  <p class="count" id="findings-count" aria-live="polite">Showing {{n}} of {{m}}</p>
   <article class="finding" id="f1" data-tags="blocking">
     <h3><span class="badge blocking">blocking</span> {{one-line problem}}</h3>
     <p>{{What's wrong, in one or two sentences.}}</p>
@@ -341,15 +441,15 @@ Each starter is the header plus the lead element for one type. Add the CSS each 
     </div>
   </article>
 </section>
-<section><h2>Risk map</h2>…one row per file…</section>
+<section><h2>Risk map</h2>…one row per file, click to jump to its finding…</section>
 ```
 
 **`explainer`**, a one-line summary then the diagram:
 ```html
 <header class="page-head">
-  <div class="eyebrow">{{repo or topic}}</div>
+  <div class="kicker">{{repo or topic}}</div>
   <h1>{{How X works}}</h1>
-  <p>{{One sentence: what it does and for whom.}}</p>
+  <p class="lead">{{One sentence: what it does and for whom.}}</p>
 </header>
 <figure class="diagram">                        <!-- lead element -->
   <svg viewBox="0 0 960 320" width="100%" role="img"><title>{{diagram summary}}</title>…boxes, arrows, hot path in var(--accent)…</svg>
@@ -360,20 +460,20 @@ Each starter is the header plus the lead element for one type. Add the CSS each 
 **`incident`**, the incident head then the timeline:
 ```html
 <header class="page-head">
-  <div class="eyebrow">{{INC-id}} · <span class="badge blocking">sev {{n}}</span> · {{duration}}</div>
+  <div class="kicker">{{INC-id}} · <span class="badge blocking">sev {{n}}</span> · {{duration}}</div>
   <h1>{{What broke}}</h1>
-  <div class="tldr"><p>{{Impact, cause, and whether it's fixed, in one paragraph.}}</p></div>
+  <div class="tldr"><p>{{Impact, cause, and whether it's fixed, in one paragraph with <mark>the key fact</mark>.}}</p></div>
 </header>
-<section class="timeline">…one entry per event, time in label role…</section>   <!-- lead element -->
+<section class="timeline">…one .entry per event with time in label role and a collapsed log…</section>   <!-- lead element -->
 ```
 
-**`plan`**, the ask and summary cells, then the milestone track:
+**`plan`**, the ask, then the milestone track:
 ```html
 <header class="page-head">
-  <div class="eyebrow">{{ticket}}</div>
+  <div class="kicker">{{ticket}}</div>
   <h1>{{What we'll build}}</h1>
-  <p>{{The ask, in one line.}}</p>
-  <div class="stats">…3–4 cells: target date, phases, blocked…</div>
+  <p class="lead">{{The ask, in one line.}}</p>
+  <!-- Optional stats strip ONLY when three or more real numbers are the answer (target date, phases, blocked). Otherwise omit it. -->
 </header>
 <section class="milestones">…each milestone: output, verification, status badge…</section>   <!-- lead element -->
 <section><h2>Architecture</h2><svg…></svg></section>
@@ -383,42 +483,114 @@ Each starter is the header plus the lead element for one type. Add the CSS each 
 ```html
 <header class="page-head">
   <h1>{{The decision}}</h1>
-  <p>Criteria: {{criteria}}. Recommendation: <strong>{{option}}</strong>.</p>
+  <p class="lead">Criteria: {{criteria}}. Recommendation: <strong>{{option}}</strong>.</p>
 </header>
-<section class="options" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">   <!-- lead element -->
-  <article>…same sections in the same order for every option…</article>
+<section class="options" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">   <!-- lead element -->
+  <article class="lead-panel">…same sections in the same order for every option…</article>
 </section>
 ```
 
-**`audit`**, the question and verdict, then a board of items by verdict:
+**`audit`**, the question and verdict, then a board or matrix of items by verdict:
 ```html
 <header class="page-head">
   <h1>{{What was audited}}</h1>
-  <p>{{Verdict in one sentence.}}</p>
+  <p class="lead">{{Verdict in one sentence.}}</p>
 </header>
-<section class="board" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">   <!-- lead element -->
+<section class="board" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">   <!-- lead element -->
   <div><h3><span class="badge safe">keep</span></h3>…items, each with its evidence…</div>
   <div><h3><span class="badge attention">change</span></h3>…</div>
   <div><h3><span class="badge blocking">remove</span></h3>…</div>
 </section>
 ```
 
-**`editor`**, the task and the export, then the controls:
+**`status`**, the period, the TL;DR, then blockers (a stat strip only when the numbers are the answer):
 ```html
-<header class="page-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px">
+<header class="page-head">
+  <div class="kicker">{{period}}</div>
+  <h1>{{Status title}}</h1>
+  <div class="tldr"><p>{{One paragraph: where things stand and what needs a decision.}}</p></div>
+</header>
+<div class="stats">…optional: only when 3–5 real numbers are the answer…</div>   <!-- lead element with .blockers -->
+<section class="blockers">…blockers with owner, next step, and status badge…</section>
+```
+
+**`pr-writeup`**, PR head and motivation, then before/after:
+```html
+<header class="page-head">
+  <div class="kicker">{{repo}} · {{base}}...{{head}}</div>
+  <h1>{{PR title}}</h1>
+  <p class="lead">{{Motivation in two sentences.}}</p>
+</header>
+<section class="before-after" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">   <!-- lead element -->
+  <div><h3>Before</h3>…same frame, old state highlighted…</div>
+  <div><h3>After</h3>…same frame, change highlighted…</div>
+</section>
+```
+
+**`prototype`**, controls and live subject:
+```html
+<header class="page-head">
+  <h1>{{What's being tuned}}</h1>
+  <p class="lead">{{One sentence on the interaction or animation.}}</p>
+</header>
+<section class="controls" style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start">   <!-- lead element -->
+  <div>…sliders, toggles, presets…</div>
+  <div class="lead-panel" id="subject">…live subject…</div>
+</section>
+<pre id="values"></pre>
+```
+
+**`diagram`**, figures with copy-SVG controls:
+```html
+<header class="page-head">
+  <h1>{{Figure sheet title}}</h1>
+  <p class="lead">{{What the figures show.}}</p>
+</header>
+<figure class="diagram">                        <!-- lead element -->
+  <svg viewBox="0 0 960 360" width="100%" role="img"><title>{{figure title}}</title>…</svg>
+  <figcaption class="meta">{{Caption}}</figcaption>
+  <button class="small copy" data-copy="svg-1">Copy SVG</button>
+  <pre id="svg-1" hidden>{{SVG source}}</pre>
+</figure>
+```
+
+**`design-system`**, tokens rendered as themselves:
+```html
+<header class="page-head">
+  <div class="kicker">{{system name}}</div>
+  <h1>{{Design reference}}</h1>
+  <p class="meta">{{source paths}}</p>
+</header>
+<section class="specimen" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">   <!-- lead element -->
+  <div class="specimen-group"><h2>Colour</h2><div class="swatch">…</div></div>
+  <div class="specimen-group"><h2>Type</h2><div class="token">…</div></div>
+</section>
+```
+
+**`editor`**, the task and export, then the controls:
+```html
+<header class="page-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
   <h1>{{Triage the backlog}}</h1><button class="primary" data-copy="export">Copy as JSON</button>
 </header>
 <section class="controls">…draggable cards, toggles, or fields…</section>   <!-- lead element -->
 <pre id="export" hidden></pre>
 ```
 
-For `status`, `pr-writeup`, `prototype`, `diagram`, `design-system`, and `deck`, build the header and the lead element from the §17 row. The matching example page shows the structure.
+**`deck`**, title slide then one idea per slide:
+```html
+<section class="slide">                                <!-- lead element -->
+  <div class="kicker">{{kicker}}</div>
+  <h1>{{Deck title}}</h1>
+  <p class="lead">{{Subtitle}}</p>
+</section>
+```
 
 ## 19. Workflow
 
 - **Ask what it's for.** Purpose and audience decide the page type. A plan for the author and a plan for leadership are different artifacts.
-- **Pick the page type, then build its lead element first.** Write the diff, timeline, diagram, or controls before any prose. The header comes second, and it's the type's header, not a generic one.
-- **Don't start from another artifact.** Start from the §18.3 starter for the type. Copying an older page copies its structure too.
+- **Pick the page type, then the variant, then build the lead element first.** Write the diff, timeline, diagram, scorecard, or controls before any prose. The header comes second, and it's the type's header, not a generic one.
+- **Don't start from another artifact.** Start from the §18.3 starter and a §17.1 variant. Copying an older page copies its structure too.
+- **Choose at least one interaction from §16.1.** Boards and audits get two. If the content could be filtered, sorted, weighted, stepped, or inspected and isn't, the page is static.
 - **For explorations, vary the options.** "Vary layout, tone, and density." Options that look alike can't be compared.
 - **Chain artifacts.** Brainstorm → plan → micro-app for the painful section, one file per stage, `NN-stage-topic.html`. Implement the approved plan in a fresh session that starts from these files.
 - **Every step names an output or a check.** Each milestone states what exists when it's done and how that's verified.
@@ -433,17 +605,18 @@ For `status`, `pr-writeup`, `prototype`, `diagram`, `design-system`, and `deck`,
 
 - [ ] **Page type declared** in `<meta name="page-type">`, from §17. ✓auto
 - [ ] **Lead element first.** The type's main element is present and on the first screen. ✓auto
-- [ ] **Sameness test.** Swap in content of a different type: would this layout still fit? If yes, rebuild from the starter.
+- [ ] **Sameness test.** Swap in content of a different type: would this layout still fit? If yes, rebuild from the starter. Did you pick a variant (§17.1) different from the last artifact of this type?
+- [ ] **Interaction present.** At least one §16.1 interaction works from the keyboard; boards/audits/plans/editors have two; counts and state update. ✓manual
 - [ ] **Tabs earned.** Tabs only for 2–6 genuinely separate views; otherwise one page. ✓auto (warns)
-- [ ] **Stats earned.** A stat strip only where §17 allows it, with at least three real numbers the reader acts on. No filler tiles. ✓auto (warns on type)
+- [ ] **Stats optional and earned.** No stat strip by default; add one only when three or more real numbers are themselves the answer and the reader acts on them. No filler or header-ornament tiles. ✓auto (warns under 3)
 - [ ] **Short surface, full detail.** About two screens visible on load; the complete evidence is in the page behind `<details>`, expandable rows, or hover detail, not cut.
-- [ ] **Interactive.** At least one interaction that serves the content (§14.11), clicked and working; controls labelled with what they do and reachable by keyboard.
 - [ ] **One file.** Zero `<script src>`; the only `<link>` elements are the §3 fonts. ✓auto
 - [ ] **No own favicon.** No `<link rel="icon">`; the server injects one (§14.10). ✓auto
-- [ ] **Not AI-default.** No gradients, indigo, violet, warm ivory, emoji, glass, centred hero, tracked uppercase eyebrows, or a brand hue. ✓auto (emoji)
-- [ ] **Type is right.** Geist everywhere except code (Geist Mono): 17px body for documents, 15px for tools, nothing heavier than 600.
+- [ ] **Not AI-default.** No gradients, indigo/violet, emoji, glass, centred hero, or a fourth hue. Light is a near-white page with ink rules, cobalt and the pink spot; Night is slate with cobalt. ✓auto (emoji)
+- [ ] **Type is right.** Bricolage Grotesque display in both themes; Inter Tight body/tools/labels (17px documents, 15px tools); JetBrains Mono kicker/code/meta. Nothing heavier than 700, body never above 600. Sentence case except one mono kicker. ✓manual
+- [ ] **Shape is right.** Rounded squares 4/6/8/10/12; chips and badges 6px, buttons/inputs 8px, cards 10px. No pill chips, badges or buttons. 2px ink section/table rules; hard offset shadows only on primary buttons (`2px 2px 0` spot) and at most one or two lead panels (`4px 4px 0` accent). ✓manual
 - [ ] **Vectors only.** Diagrams and icons are inline SVG with a `<title>`.
-- [ ] **Colour has a key.** Every chromatic colour maps to a stated meaning. Three maximum (danger, warn, ok); everything else is ink.
+- [ ] **Colour has a key.** Every chromatic colour maps to a stated meaning. Three status hues maximum (danger, warn, ok); cobalt for action/selection; pink only as declared punctuation. ✓manual
 - [ ] **Responsive.** No horizontal scroll at 400px on any view with every `<details>` open, checked with the real content. ✓auto
 - [ ] **No layout defects.** No text crushed into a narrow column, no panel stretched far past its content, no code lines cut off in a scrolling box, no side-by-side columns of very different heights (§16 CSS rules). ✓auto
 - [ ] **Diagrams are clean.** SVG labels inside the viewBox, clear of connectors, inside their boxes, not overlapping each other. ✓auto. Labels centred on the connector or box they name, and markers placed on the thing they qualify (a gate on its arrow). By eye

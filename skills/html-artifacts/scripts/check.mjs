@@ -20,21 +20,22 @@ if (!browser) { console.error('No Edge or Chrome found; set BROWSER to its path.
 const src = readFileSync(file, 'utf8');
 const failures = [], warnings = [], notes = [];
 
-// Page types (DESIGN.md §17): the lead element that must open the page, and whether tabs or a stat strip belong.
+// Page types (DESIGN.md §17): the lead element that must open the page and whether tabs belong.
+// Stat strips are optional on every type; check only warns on a 1–2 tile strip.
 const TYPES = {
-  exploration:     { lead: '.options, .board',                    tabs: false, stats: false },
-  plan:            { lead: '.milestones, .timeline',              tabs: true,  stats: true  },
-  review:          { lead: '.findings, .diff, .diff-wrap',        tabs: false, stats: false },
-  'pr-writeup':    { lead: '.before-after, .diff, .diff-wrap',    tabs: false, stats: false },
-  explainer:       { lead: 'figure svg, .diagram svg, .demo',     tabs: false, stats: false },
-  incident:        { lead: '.timeline',                           tabs: false, stats: false },
-  status:          { lead: '.stats, .blockers',                   tabs: false, stats: true  },
-  audit:           { lead: '.board, .matrix, .tbl, table',        tabs: true,  stats: true  },
-  'design-system': { lead: '.swatch, .specimen, .token',          tabs: true,  stats: false },
-  prototype:       { lead: '.controls input, .controls button',   tabs: false, stats: false },
-  diagram:         { lead: 'figure svg',                          tabs: false, stats: false },
-  editor:          { lead: '.controls, [draggable="true"], .editor', tabs: false, stats: false },
-  deck:            { lead: '.slide',                              tabs: false, stats: false },
+  exploration:     { lead: '.options, .board',                    tabs: false },
+  plan:            { lead: '.milestones, .timeline',              tabs: true  },
+  review:          { lead: '.findings, .diff, .diff-wrap',        tabs: false },
+  'pr-writeup':    { lead: '.before-after, .diff, .diff-wrap',    tabs: false },
+  explainer:       { lead: 'figure svg, .diagram svg, .demo',     tabs: false },
+  incident:        { lead: '.timeline',                           tabs: false },
+  status:          { lead: '.stats, .blockers',                   tabs: false },
+  audit:           { lead: '.board, .matrix, .tbl, table',        tabs: true  },
+  'design-system': { lead: '.swatch, .specimen, .token',          tabs: true  },
+  prototype:       { lead: '.controls input, .controls button',   tabs: false },
+  diagram:         { lead: 'figure svg',                          tabs: false },
+  editor:          { lead: '.controls, [draggable="true"], .editor', tabs: false },
+  deck:            { lead: '.slide',                              tabs: false },
 };
 const pageType = (src.match(/<meta[^>]+name=["']page-type["'][^>]+content=["']([^"']+)/i) || src.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']page-type["']/i) || [])[1];
 const type = TYPES[pageType];
@@ -108,8 +109,7 @@ if (type && desk) {
   if (desk.leadTop === -1) failures.push(`page-type "${pageType}" needs its lead element (${type.lead}); none is visible`);
   else if (desk.leadTop > limit) failures.push(`lead element (${type.lead}) starts at ${desk.leadTop}px, below the first screen (limit ${limit}px); move it directly after the header`);
   if (!type.tabs && desk.tabs >= 2) warnings.push(`${desk.tabs} tabs on a "${pageType}" page; §17 says one page. Stack the sections unless they're genuinely separate views`);
-  if (!type.stats && desk.stats > 0) warnings.push(`${desk.stats} stat tiles on a "${pageType}" page; §17 doesn't call for a stat strip`);
-  if (type.stats && desk.stats > 0 && desk.stats < 3) warnings.push(`only ${desk.stats} stat tile(s); use three or more real numbers, or drop the strip`);
+  if (desk.stats > 0 && desk.stats < 3) warnings.push(`only ${desk.stats} stat tile(s); use three or more real numbers, or drop the strip`);
 }
 const views = results[0]?.res.map(v => v.view) || [];
 
