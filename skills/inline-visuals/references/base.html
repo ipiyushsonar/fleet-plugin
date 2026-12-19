@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline visual base</title>
+<!-- Parts bin for inline visuals. Copy the primitives you need and delete the rest.
+     No page background, card, banner title or side padding: the thread frame supplies the chrome.
+     Host theme variables only; ink is --foreground (never --primary, which carries the app's blue).
+     Riso x Pressroom inside the thread: rounded squares, 2px rules, 4px status edges, hard ink-tinted offset shadow. -->
+<style>
+  :root { color-scheme: light dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--foreground); font: 14px/1.5 var(--font-sans, system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+  h2 { margin: 20px 0 6px; font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--muted-foreground); }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted-foreground); }
+  .sm { font-size: 12.5px; line-height: 1.45; }
+  .mono, code, pre { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; }
+  .nowrap { white-space: nowrap; }
+
+  /* Kicker: the one uppercase text, mono, with a rounded ink square. */
+  .kicker { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 8px; font: 500 10px/1.25 var(--font-mono, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+  .kicker::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--foreground); flex: none; }
+
+  /* Mark: one highlighted phrase, ink tint behind text. */
+  mark { background: color-mix(in srgb, var(--foreground) 14%, transparent); color: inherit; border-radius: 4px; padding: 0 3px; }
+
+  /* Inline code: short tokens never wrap, long ones (.long) break anywhere. */
+  code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--code-background, color-mix(in srgb, var(--foreground) 8%, transparent)); }
+  code.long { overflow-wrap: anywhere; }
+  pre { margin: 0 0 10px; padding: 10px 12px; border: 1.5px solid color-mix(in srgb, var(--foreground) 28%, transparent); border-radius: 8px; background: var(--code-background, color-mix(in srgb, var(--foreground) 6%, transparent)); overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+
+  /* Lead: one conclusion line, 3px ink edge. The only text above 14px besides stats. */
+  .lead { margin: 0 0 12px; padding: 1px 0 1px 12px; border-left: 3px solid var(--foreground); font-size: 17px; line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; }
+  .lead .sm { display: block; margin-top: 2px; font-weight: 400; }
+
+  /* Note: the caveat or weak claim that belongs up front. */
+  .note { margin: 0 0 12px; padding: 9px 12px; border-left: 4px solid var(--warning); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--warning) 8%, transparent); font-size: 13px; line-height: 1.5; }
+  .note.ink { border-left-color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+
+  /* Optional panel: only when a box needs its own ground. One hard offset shadow, never soft. */
+  .panel { margin: 0 0 12px; padding: 16px; border: 2px solid color-mix(in srgb, var(--foreground) 35%, transparent); border-radius: 10px; background: var(--card, transparent); color: var(--card-foreground, var(--foreground)); box-shadow: 4px 4px 0 color-mix(in srgb, var(--foreground) 14%, transparent); }
+  .panel > :last-child { margin-bottom: 0; }
+
+  /* Stat strip: only for real numbers, three to six tiles. */
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 14px; padding: 10px 0; border-top: 2px solid color-mix(in srgb, var(--foreground) 30%, transparent); border-bottom: 1px solid var(--border); }
+  .stat .v { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat .k { margin-top: 3px; font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--muted-foreground); }
+
+  /* Chips: 28px rounded squares (6px). Selected is an ink fill with --background text. */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 6px; border: 1.5px solid color-mix(in srgb, var(--foreground) 28%, transparent); background: transparent; color: var(--muted-foreground); font: 500 12.5px/1 var(--font-sans, system-ui, sans-serif); cursor: pointer; }
+  .chip .n { color: color-mix(in srgb, var(--muted-foreground) 75%, transparent); font: 500 10.5px/1 var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); font-weight: 600; }
+  .chip[aria-pressed="true"] .n { color: var(--background); opacity: 0.75; }
+  .chip:hover { border-color: color-mix(in srgb, var(--foreground) 55%, transparent); color: var(--foreground); }
+  .chip[aria-pressed="true"]:hover { border-color: var(--foreground); color: var(--background); }
+  .count { margin: 0 0 8px; font-size: 12.5px; color: var(--muted-foreground); }
+
+  /* Rows: 4px edge + content + right meta. Semantic edge colour never alone: a badge word matches. */
+  .rows { display: grid; }
+  .row { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: 0; }
+  .edge { align-self: stretch; border-radius: 2px; background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+  .edge.blocking { background: var(--destructive); }
+  .edge.risk { background: var(--warning); }
+  .edge.ok { background: var(--success); }
+  .edge.ink { background: var(--foreground); }
+  .why { color: var(--muted-foreground); font-size: 12.5px; }
+
+  /* Badge: rounded square (6px), 1.5px currentColor border + 10% fill; one colour class sets the hue. */
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; color: var(--muted-foreground); background: color-mix(in srgb, currentColor 10%, transparent); border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); }
+  .badge.blocking { color: var(--destructive); }
+  .badge.risk { color: var(--warning); }
+  .badge.ok { color: var(--success); }
+  .badge.ink { color: var(--foreground); }
+
+  /* Details: visible chevron that rotates; body lines up under the content column, not the chevron. */
+  details { border-bottom: 1px solid var(--border); }
+  details:last-child { border-bottom: 0; }
+  details summary { position: relative; padding: 9px 0 9px 22px; cursor: pointer; list-style: none; font-weight: 500; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: ""; position: absolute; left: 2px; top: 15px; width: 6px; height: 6px; border-right: 1.5px solid var(--muted-foreground); border-bottom: 1.5px solid var(--muted-foreground); transform: rotate(-45deg); }
+  details[open] summary::before { transform: rotate(45deg); border-color: var(--foreground); }
+  details summary:hover::before { border-color: var(--foreground); }
+  .more { margin: 0 0 10px 22px; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
+  .more p { margin: 0 0 6px; }
+  .more p:last-child { margin-bottom: 0; }
+
+  /* Table: wrap in .scroll. Header label muted, 2px strong rule; cells 13px, 10px 12px; numbers right. */
+  .scroll { overflow-x: auto; margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 8px 12px 8px 0; font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--muted-foreground); border-bottom: 2px solid color-mix(in srgb, var(--foreground) 35%, transparent); white-space: nowrap; }
+  td { padding: 10px 12px 10px 0; font-size: 13px; line-height: 1.45; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th:last-child, td:last-child { padding-right: 0; }
+  th.num, td.num { text-align: right; }
+  th .sort { height: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  th .sort:hover { color: var(--foreground); }
+  th[aria-sort="ascending"] .sort::after { content: "asc"; font: 500 10px/1 var(--font-mono, ui-monospace, monospace); color: var(--muted-foreground); }
+  th[aria-sort="descending"] .sort::after { content: "desc"; font: 500 10px/1 var(--font-mono, ui-monospace, monospace); color: var(--muted-foreground); }
+
+  /* Timeline: 8px rounded-square dots joined by a 1.5px line; time right-aligned tabular. */
+  .timeline { list-style: none; margin: 0 0 8px; padding: 0; }
+  .timeline li { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 0; }
+  .timeline li::before { content: ""; position: absolute; left: 5px; top: 15px; bottom: -15px; width: 1.5px; background: color-mix(in srgb, var(--foreground) 18%, transparent); }
+  .timeline li:last-child::before { display: none; }
+  .dot { position: relative; z-index: 1; justify-self: center; width: 8px; height: 8px; margin-top: 5px; border-radius: 2px; background: var(--muted-foreground); box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 8%, transparent); }
+  .dot.ok { background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent); }
+  .dot.fail { background: var(--destructive); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 22%, transparent); }
+  .dot.run { background: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 22%, transparent); }
+  .time { font-size: 12.5px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Stepper: numbered connected steps. Done = filled ink square, now = ink ring, rest muted. */
+  .steps { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; font-size: 12.5px; }
+  .steps li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); }
+  .steps li .n { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .steps li:not(:last-child)::after { content: ""; width: 16px; height: 1px; margin: 0 8px; background: var(--border); }
+  .steps li.done { color: var(--foreground); }
+  .steps li.done .n { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+  .steps li.now { color: var(--foreground); font-weight: 500; }
+  .steps li.now .n { border: 1.5px solid var(--foreground); color: var(--foreground); }
+
+  /* Bars: fixed 6px track, ink fill, optional target mark, value also in text. */
+  .bars { display: grid; gap: 8px; margin: 0 0 10px; }
+  .bar { display: grid; grid-template-columns: 112px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 13px; }
+  .track { position: relative; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+  .fill { display: block; height: 100%; border-radius: 999px; background: var(--foreground); }
+  .fill.muted { background: color-mix(in srgb, var(--foreground) 35%, transparent); }
+  .mark { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--foreground); opacity: 0.45; }
+  .bar .num { text-align: right; font-size: 13px; }
+
+  /* Two-column comparison; collapses to one column on a phone. */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 20px; margin: 0 0 10px; }
+  .col { border-top: 2px solid color-mix(in srgb, var(--foreground) 30%, transparent); padding-top: 8px; }
+  .col h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+
+  .empty { padding: 10px 0; color: var(--muted-foreground); font-size: 13px; }
+
+  /* Focus and motion: 120ms on state changes only, nothing when the reader asked for less. */
+  :is(button, summary):focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .chip, details summary::before, .fill, button { transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <p class="kicker">inline visual base</p>
+  <h2>Lead and note</h2>
+  <p class="lead">4 of 9 task shapes render inline in T3; 3 stay markdown, 2 become artifacts.</p>
+  <div class="note">The weak claim goes here: the assumption a reader would challenge, before the evidence rows.</div>
+
+  <h2>Stats</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">4</div><div class="k">inline shapes</div></div>
+    <div class="stat"><div class="v">3</div><div class="k">markdown shapes</div></div>
+    <div class="stat"><div class="v">2</div><div class="k">artifacts</div></div>
+  </div>
+
+  <h2>Chips and count</h2>
+  <div class="chips" role="group" aria-label="Filter rows by severity" data-target="#rows .row" data-count="#count">
+    <button class="chip" aria-pressed="true" data-filter="all">All <span class="n">3</span></button>
+    <button class="chip" aria-pressed="false" data-filter="blocking">Blocking <span class="n">1</span></button>
+    <button class="chip" aria-pressed="false" data-filter="risk">Risk <span class="n">2</span></button>
+  </div>
+  <p class="count" id="count" aria-live="polite">Showing 3 of 3</p>
+
+  <h2>Rows with an edge and badges</h2>
+  <div class="rows" id="rows">
+    <div class="row" data-tags="blocking"><span class="edge blocking"></span><span><code>OrderService.java:88</code> null after <code>find()</code> <span class="why">— guard the Optional before <code>.getEmail()</code></span></span><span class="badge blocking">blocking</span></div>
+    <div class="row" data-tags="risk"><span class="edge risk"></span><span>No retry on 429</span><span class="badge risk">risk</span></div>
+    <div class="row" data-tags="risk"><span class="edge"></span><span>No index on <code>order_id</code></span><span class="badge">question</span></div>
+  </div>
+
+  <h2>Panel</h2>
+  <div class="panel">
+    <p class="lead" style="margin-bottom:0">One <mark>lead panel</mark> can carry the verdict with a hard offset shadow; don't repeat it on every card.</p>
+  </div>
+
+  <h2>Expandable finding</h2>
+  <details open>
+    <summary><span class="badge blocking">blocking</span> <code>OrderService.java:88</code> null after <code>find()</code></summary>
+    <div class="more">
+      <p>Fails when an order id is present in the request but missing from the table.</p>
+      <p>Fix: return an empty result or 404 before <code>.getEmail()</code>.</p>
+    </div>
+  </details>
+  <details>
+    <summary><span class="badge ok">ok</span> Schema migration is backward compatible</summary>
+    <div class="more"><p>No column dropped; new column is nullable with a default.</p></div>
+  </details>
+
+  <h2>Sortable matrix</h2>
+  <div class="scroll">
+    <table data-sortable>
+      <thead><tr><th><button class="sort" type="button">Condition</button></th><th><button class="sort" type="button">Result</button></th><th><button class="sort" type="button">Evidence</button></th><th class="num"><button class="sort" type="button">Tests</button></th></tr></thead>
+      <tbody>
+        <tr><td>Login as admin</td><td><span class="badge ok">pass</span></td><td><code>e2e/login.spec.ts</code></td><td class="num" data-value="4">4/4</td></tr>
+        <tr><td>Expired session</td><td><span class="badge risk">blocked</span></td><td>needs staging token</td><td class="num" data-value="-1">—</td></tr>
+        <tr><td>Token refresh</td><td><span class="badge blocking">fail</span></td><td><code>401 on /refresh</code></td><td class="num" data-value="0.33">1/3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Timeline</h2>
+  <ul class="timeline">
+    <li><span class="dot ok"></span><span>build</span><span class="time">42s</span></li>
+    <li><span class="dot fail"></span><span>test — 2 failed in <code>OrderServiceTest</code></span><span class="time">3m 10s</span></li>
+    <li><span class="dot run"></span><span>review re-requested</span><span class="time">now</span></li>
+  </ul>
+
+  <h2>Stepper</h2>
+  <ol class="steps">
+    <li class="done"><span class="n">1</span>fetch</li>
+    <li class="done"><span class="n">2</span>diff</li>
+    <li class="now"><span class="n">3</span>risk map</li>
+    <li><span class="n">4</span>report</li>
+  </ol>
+
+  <h2>Bars</h2>
+  <div class="bars">
+    <div class="bar"><span class="muted">Hypothesis A</span><span class="track"><span class="fill" style="width:64%"></span><span class="mark" style="left:70%"></span></span><span class="num">64%</span></div>
+    <div class="bar"><span class="muted">Hypothesis B</span><span class="track"><span class="fill muted" style="width:21%"></span><span class="mark" style="left:70%"></span></span><span class="num">21%</span></div>
+  </div>
+
+  <h2>Comparison and code</h2>
+  <div class="cols">
+    <div class="col"><h3>Option A — inline</h3><p class="sm muted">Renders above the reply, one request, thread-sized.</p></div>
+    <div class="col"><h3>Option B — artifact</h3><p class="sm muted">Saved and published, full page, shareable.</p></div>
+  </div>
+  <pre>node check.mjs report.html --out shots</pre>
+
+<script>
+  // Filter chips: one active chip per group; clicking it again shows everything; live count.
+  document.querySelectorAll('.chips[data-target]').forEach(group => {
+    const items = () => [...document.querySelectorAll(group.dataset.target)];
+    const out = group.dataset.count && document.querySelector(group.dataset.count);
+    const update = () => { if (out) out.textContent = `Showing ${items().filter(el => !el.hidden).length} of ${items().length}`; };
+    group.addEventListener('click', event => {
+      const chip = event.target.closest('.chip'); if (!chip) return;
+      const on = chip.getAttribute('aria-pressed') !== 'true';
+      group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip && on)));
+      items().forEach(el => {
+        const tags = (el.dataset.tags || '').split(' ');
+        el.hidden = on && chip.dataset.filter !== 'all' && !tags.includes(chip.dataset.filter);
+      });
+      update();
+    });
+    update();
+  });
+
+  // Sortable tables: click a header button to sort, click again to reverse; numbers use data-value.
+  document.querySelectorAll('table[data-sortable]').forEach(table => {
+    const tbody = table.tBodies[0];
+    table.querySelectorAll('th .sort').forEach(btn => btn.addEventListener('click', () => {
+      const th = btn.closest('th');
+      const idx = [...th.parentNode.children].indexOf(th);
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+      table.querySelectorAll('th').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+      [...tbody.rows].sort((a, b) => {
+        const av = a.cells[idx].dataset.value ?? a.cells[idx].textContent.trim();
+        const bv = b.cells[idx].dataset.value ?? b.cells[idx].textContent.trim();
+        const an = Number(av), bn = Number(bv);
+        const cmp = av !== '' && bv !== '' && !isNaN(an) && !isNaN(bn) ? an - bn : av.localeCompare(bv);
+        return cmp * dir;
+      }).forEach(r => tbody.appendChild(r));
+    }));
+  });
+
+  // Copy buttons: point data-copy at the id of the element to copy.
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById(b.dataset.copy);
+    navigator.clipboard.writeText(el.innerText);
+    const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = t, 1500);
+  }));
+</script>
+</body>
+</html>

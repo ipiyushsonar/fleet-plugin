@@ -6,7 +6,7 @@ argument-hint: "[PR number or URL] [merge]"
 
 # Babysit PR
 
-Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) `babysit-pr` (MIT, see `LICENSE`), with its `leaving-pr-comments` rules folded in. `pr-wait` adds a Windows lock and a Bitbucket Cloud mode.
+Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) `babysit-pr` (MIT, see `LICENSE`). Comments follow the `leaving-pr-comments` skill. `pr-wait` adds a Windows lock and a Bitbucket Cloud mode.
 
 Many repos have AI review bots. They're helpful, even if they are not always right.
 
@@ -16,7 +16,7 @@ Many repos have AI review bots. They're helpful, even if they are not always rig
 2. **No PR yet?** Run the `open-pr` skill to branch, commit, push, and open it, then continue here. On Bitbucket without a write-scoped token, `open-pr` hands back a link. Ask the user to open the PR from it and give you the URL.
 3. **Note the base branch** from the PR itself. Never assume `main`.
 
-Invoking this skill is the user's permission to commit fixes, push them to **this PR's own branch**, post replies, and resolve threads. It is not permission to force-push, merge, close the PR, or touch other branches. Ask for those with `AskUserQuestion`, unless the user already said so (`merge` in the arguments allows a merge once the PR is ready).
+Invoking this skill is the user's permission to commit fixes, push them to **this PR's own branch**, post replies, and resolve threads. It is not permission to force-push, merge, close or decline any PR or issue, or touch other branches. Ask for those with `AskUserQuestion`, unless the user already said so (`merge` in the arguments allows a merge once the PR is ready). Never close or decline a PR or issue without the user's confirmation.
 
 ## Waiting
 
@@ -67,11 +67,7 @@ Screenshots and videos help as well, when you have a way to upload them.
 
 ## Leaving comments
 
-Post comments as the user, with no attribution line, model name, signature, or generated-by footer.
-
-- Write the reply plainly: lead with the conclusion, cite the code, check, or reproduction, keep it short with no filler or canned thanks, and separate verified facts from judgment.
-- Check the whole comment, quotes included, for secrets and private details before posting.
-- Write the body to a scratch file and preview it so quoting and blank lines render as shown. After posting, confirm the API returned the comment URL. Resolve a thread only after its reply posted.
+Follow the `leaving-pr-comments` skill for every reply, review reason, and close comment. Write the body to a scratch file and preview it; the commands below post that file.
 
 ### GitHub API
 
@@ -100,10 +96,10 @@ Replying and resolving need a token with `write:pullrequest:bitbucket` (check wi
 ## Base branch and merging
 
 Keep an eye on changes to the base branch. `pr-wait` reports when new base commits touch this PR's files, and when the PR becomes BEHIND or DIRTY. Update the branch the way the repo does: merging the base in is a normal push; a rebase needs `--force-with-lease`, so ask first.
-If an overlapping PR makes this one obsolete, stop monitoring, report it to the user, and ask before closing the PR unless closure was explicitly authorized.
+If an overlapping PR makes this one obsolete, stop monitoring, report it to the user, and recommend closing it; leave the decision to the user and never close or decline a PR or issue without their confirmation.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop when `pr-wait` exits 0. Merge only when the user explicitly requested it; otherwise report that the PR is ready. Right before a merge, run `git fetch` and check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits that landed after the last green run touch this PR's files. Update the branch, push, and wait for green again. Never use `--admin` or other bypasses.
 
 ## Report
 
-When you stop (ready, merged, blocked, or asking), give the PR link and head SHA, then one table: comment or check, verdict, action, evidence (commit SHA, reply URL, test output). Then the follow-ups you declined, and any replies left for the user to paste.
+When you stop (ready, merged, blocked, or asking), give the PR link and head SHA, then one table: comment or check, verdict, action, evidence (commit SHA, reply URL, test output). Then the follow-ups you declined, and any replies left for the user to paste. In T3 Code with three or more checks or comments, render that table as an inline board per `inline-visuals`: timeline, expandable failure excerpts, a toggle for failures only; the text reply keeps the PR link, the head SHA and one line of verdict.

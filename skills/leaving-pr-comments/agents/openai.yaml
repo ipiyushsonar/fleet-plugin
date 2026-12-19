@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leaving PR Comments"
+  short_description: "Format comments on GitHub and Bitbucket PRs"
+  default_prompt: "Use $leaving-pr-comments when posting this comment on my behalf."

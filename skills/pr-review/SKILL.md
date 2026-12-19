@@ -147,7 +147,7 @@ L12: question: is the cache meant to be per-tenant?
 
 ### HTML
 
-Follow [html/README.md](html/README.md). It produces a split-view walkthrough with the rendered diff and findings pinned to lines. It saves locally, and publishes only when the user asks.
+Follow [html/README.md](html/README.md). It produces a split-view walkthrough with the rendered diff and findings pinned to lines. It saves locally, and publishes only when the user asks. In T3 Code, render the assembled page inline per `inline-visuals` instead of publishing: `html_preview` at 728 px, then `html_render` with the title and `contentHeight`.
 
 ## Comments mode
 

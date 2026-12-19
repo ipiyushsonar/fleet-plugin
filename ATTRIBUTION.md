@@ -7,9 +7,11 @@ line, is bundled inside the skill folder as `LICENSE`.
 
 | Skill | Started from | Licence | Bundled text |
 |---|---|---|---|
-| `babysit-pr` | Theo Browne — the copyright line in its own licence; the upstream repository is not recorded in the install lockfile | MIT | `skills/babysit-pr/LICENSE` |
+| `babysit-pr` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT | `skills/babysit-pr/LICENSE` |
 | `blast-radius` | [cursor/plugins](https://github.com/cursor/plugins) (`pstack/skills/blast-radius`) | MIT | `skills/blast-radius/LICENSE` |
+| `catch-up` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT | `skills/catch-up/LICENSE` |
 | `caveman` | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Apache-2.0 | `skills/caveman/LICENSE` |
+| `leaving-pr-comments` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT | `skills/leaving-pr-comments/LICENSE` |
 | `retro` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `skills/retro/LICENSE` |
 | `tdd` | [cursor/plugins](https://github.com/cursor/plugins) (`pstack/skills/tdd`) | MIT | `skills/tdd/LICENSE` |
 
