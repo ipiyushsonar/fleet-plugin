@@ -14,7 +14,7 @@ In T3 Code, an answer that belongs in the thread (a verdict board, timeline, mat
 Read these before drafting. Where anything below or in `references/` disagrees, they win.
 
 1. **The project's own design system**, if it has one (Tailwind config, CSS variables, theme file). Pull tokens from it, with source paths.
-2. **[references/design-system.md](references/design-system.md)**, the full DESIGN.md §1–12 (tokens, type, spacing, shape, motion, components, voice). `~/.claude/DESIGN.md` is only a short always-loaded digest of it. Read the full file once per artifact.
+2. **[references/design-system.md](references/design-system.md)**, the full DESIGN.md §1–12 (tokens, type, spacing, shape, motion, components, voice). `~/.claude/DESIGN.md` is only a short digest of it. Read the full file once per artifact.
 3. **[references/design-artifacts.md](references/design-artifacts.md)**, DESIGN.md §13–20:
    - §13 HTML or markdown
    - §14 universal requirements

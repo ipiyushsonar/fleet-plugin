@@ -20,7 +20,7 @@ Use the current thread by default, or the PR, branch, issue, worktree, or ticket
 
 Fetch the latest `origin` and verify against live state and the current base branch (the PR's base when there is one; otherwise confirm the repo default; never assume `main`).
 
-- GitHub: use `gh` with the account for this repo as AGENTS.md describes; never `gh auth switch`. Use REST when GraphQL is rate-limited.
+- GitHub: use `gh` with the account for this repo as the `git-workflow` skill (or AGENTS.md) describes; never `gh auth switch`. Use REST when GraphQL is rate-limited.
 - Bitbucket Cloud: use the `bb` CLI (`bb pr view`, `bb pr list`, `bb issue view`), which reads `~/.agents/atlassian.env`. Never print the token.
 
 Ask:
@@ -45,9 +45,9 @@ Choose **DROP** only when the evidence is clear. Choose **CONTINUE** when the wo
 1. **Modernize.**
    - Check base-branch changes since divergence for conceptual conflicts (changed APIs, invariants, or deleted/moved paths). A clean rebase does not prove the implementation still fits.
    - If the goal still holds but the implementation no longer fits, stop before pushing and note the smallest credible rewrite in the ELI5.
-   - Otherwise rebase onto the freshly fetched base. If the active worktree has uncommitted user edits, use a disposable worktree; never stash or discard the user's dirty files. Follow the worktree path and branch rules in AGENTS.md.
+   - Otherwise rebase onto the freshly fetched base. If the active worktree has uncommitted user edits, use a disposable worktree; never stash or discard the user's dirty files. Follow the worktree path and branch rules in the `git-workflow` skill (or AGENTS.md).
    - Verify intent with `git range-diff` against the pre-rebase head, then run focused checks for the touched area using the repo's verify recipe. Scope builds and tests to the changed module. If checks fail or a conflict needs a change in intent, stop and report instead of pushing.
-   - Push this branch only with `--force-with-lease` pinned to the pre-rebase head SHA, using the account and `GIT_ASKPASS` rules from AGENTS.md. Report the branch and commit SHAs after force-pushing.
+   - Push this branch only with `--force-with-lease` pinned to the pre-rebase head SHA, using the account and `GIT_ASKPASS` rules from the `git-workflow` skill (or AGENTS.md). Report the branch and commit SHAs after force-pushing.
    - With no PR yet, rebase the clean local branch onto the latest base and leave dirty edits untouched.
    - Do not start a watcher or wait for CI here. Read the live PR, checks, and review state once (`gh pr view`/`gh pr checks`, `bb pr view`/`bb pr checks`/`bb pr comments`); hand continuous watching to `babysit-pr`.
 2. **ELI5.** Leave the thread unsettled and summarize in plain English so the user can scan it in 15 seconds (no commit logs or diff play-by-play). Keep it plain and human; run `unslop` on anything longer than a few sentences:
