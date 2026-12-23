@@ -56,7 +56,7 @@ addEventListener('load', () => {
 
     // A visible panel stretched by its grid or flex row to far more height than its content.
     const stretched = all.filter(e => {
-      const p = e.parentElement; if (!p || e.closest('svg')) return false;
+      const p = e.parentElement; if (!p || e.closest('svg, [data-visual] .stage')) return false;   // marks in a drawing are sized by data
       const pd = getComputedStyle(p).display; if (!/grid|flex/.test(pd)) return false;
       const s = getComputedStyle(e);
       const boxed = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderRightWidth) > 0 || parseFloat(s.borderBottomWidth) > 0 || parseFloat(s.borderLeftWidth) > 0;
@@ -70,7 +70,7 @@ addEventListener('load', () => {
     // Side-by-side cells of very different heights: the short one leaves a large empty area beside the tall one.
     const unbalanced = all.filter(e => {
       if (!/grid|flex/.test(getComputedStyle(e).display)) return false;
-      const kids = [...e.children].filter(visible).map(k => ({ k, b: k.getBoundingClientRect() })).filter(x => x.b.width > 120);
+      const kids = [...e.children].filter(visible).map(k => ({ k, b: k.getBoundingClientRect() })).filter(x => x.b.width > 120 && !getComputedStyle(x.k).gridRowEnd.startsWith('span'));   // a cell spanning rows sits beside several cells, not one
       for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
         const a = kids[i], c = kids[j];
         if (Math.abs(a.b.top - c.b.top) > 4 || a.b.right > c.b.left + 1 && c.b.right > a.b.left + 1) continue;   // same row, not overlapping

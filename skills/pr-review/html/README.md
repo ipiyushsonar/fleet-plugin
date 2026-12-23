@@ -8,7 +8,7 @@ An interactive review page: findings pinned to diff lines, core files open, mech
 2. **Structure.** No tabs and no stat strip.
    - **PR head:** repo, `base...head`, author, file count, +/−, and the verdict badge. Put the finding counts by severity in one meta line.
    - **Lead element:** the findings in severity order, each shown on its own diff lines with the note pinned in the margin, plus "fails when" and the fix. See the annotated PR example (03) at thariqs.github.io/html-effectiveness.
-   - **Risk map** for 4+ files: one row per file showing where the findings sit.
+   - **Risk map:** a `ranking` part from `html-artifacts/references/visual-parts.html`, one row per file with its finding count and, as detail, the findings. A review needs at least one interactive visual to pass the check. For one or two files, use a `graph` of what the change touches instead. Run `add-parts.mjs` on the page before `assemble.mjs`.
    - **Spec section** (when a spec was checked): missing, scope creep, and wrong, each with the quoted requirement.
    - **Remaining files** in closed `<details>`, mechanical ones grouped.
    - Severity shows as a rounded-square badge (DESIGN.md §7 Badge) with a soft tint and 1.5px ink border: `blocking` danger-soft, `risk` warn-soft, `nit` neutral well, `question` accent-soft. Inline status text uses the matching semantic colour. No emoji.

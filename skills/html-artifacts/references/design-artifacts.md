@@ -3,7 +3,8 @@
      2026-09-25 rework: the page type decides the structure; tabs and stat strips are opt-in; §18 is a base block plus per-type starters.
      2026-10-29 refresh (retired 2026-12-19): teal and Inter replaced by the monochrome "Ink" palette and Geist.
      2026-12-19 rework: Riso x Pressroom replaces Ink — Broadsheet/Night canvases, cobalt and a pink print spot, rounded squares, 2px rules, hard offset shadows. §17.1 adds composition variants and §16.1 dynamic recipes so artifacts stop sharing one static skeleton.
-     2026-12-19 (2): Broadsheet page moved from warm paper to near-white (#f7f7f5, surface #ffffff); type moved to Riso faces — Bricolage Grotesque display, Inter Tight body, JetBrains Mono mono in both themes; stat strips are no longer a page-type default — use only when 3+ real numbers are the answer. -->
+     2026-12-19 (2): Broadsheet page moved from warm paper to near-white (#f7f7f5, surface #ffffff); type moved to Riso faces — Bricolage Grotesque display, Inter Tight body, JetBrains Mono mono in both themes; stat strips are no longer a page-type default — use only when 3+ real numbers are the answer.
+     2026-12-23: interactive visuals have a minimum per page type (§14.11), check.mjs operates the page to count them, and visual-parts.html holds ready-made ones. -->
 
 # Artifacts
 
@@ -41,14 +42,24 @@ Stay in markdown for short conversational replies, code-only output, terminal in
 1. **One file.** All CSS in a `<style>` block, all JS in `<script>` blocks, all graphics inline SVG. No frameworks, CDN scripts, or build step. The only external requests are the font stylesheet from §3, and the page must still read on the fallback stacks.
 2. **Declares its page type.** `<meta name="page-type" content="review">`, using a type from §17. The type decides the header, the lead element, and whether tabs belong. Stat strips are optional on every type.
 3. **Leads with the type's main element.** Directly after the header comes the thing only this type of page has: the diff, the timeline, the diagram, the options side by side, the controls. Not a stat strip, not a tab bar, not a table of contents.
-4. **Short on the surface, detailed underneath.** What's visible on load is about two screens at 1440×900. The full detail is still in the page, one click away: closed `<details>` for logs, full code and appendices, expandable rows, hover or click detail on diagram nodes and chart marks. Collapse rather than cut evidence, and don't hide it behind tabs.
+4. **Short on the surface, detailed underneath.** What's visible on load is about two screens at 1440×900. The full detail is still in the page, one click away: closed `<details>` for logs, full code and appendices, expandable rows, hover or click detail on diagram nodes and chart marks. Collapse rather than cut evidence, and don't hide it behind tabs. "Short" means little prose: the visuals stay open and visible.
 5. **Answer first, in the type's form.** A PR head with the verdict, an incident head with duration and impact, a question and a recommendation. A TL;DR paragraph where the type calls for one (§17), not on every page.
 6. **Mobile-responsive.** Viewport meta tag. Grids collapse to one column under 720px. Nothing overflows horizontally at 400px.
 7. **Same identity, different structure.** §2 colours, §3 type, rounded squares, cobalt action, ink prose, colour only for meaning, light and dark themes. Every artifact looks like the same family; no two page types share a shape, and no two artifacts of the same type share a variant if a different one fits (§17.1).
 8. **Round-trips.** Anything editable has an export: "Copy as JSON", "Copy as markdown", "Copy as prompt". Without the copy step an editor is a demo.
 9. **Reduced motion honoured.**
 10. **Favicon.** Don't add a `<link rel="icon">`. The artifact server (artifacts-box) injects its own favicon into every HTML page it serves that has none, so all hosted artifacts share one icon.
-11. **Interactive and intuitive by default.** Every artifact gives the reader at least one interaction that helps with its content, not decoration — boards, audits, plans and editors get at least two from §16.1:
+11. **Visual and interactive by default.** Every main claim gets its own visual that the reader can operate, in the first version. Prose is captions. The fewest interactive visuals per type, enforced by `check.mjs`:
+
+    | Page type | Minimum |
+    |---|---|
+    | `plan`, `audit` | 4 |
+    | `exploration`, `explainer`, `incident`, `status` | 3 |
+    | `pr-writeup`, `deck` | 2 |
+    | `review`, `prototype`, `diagram`, `editor` | 1 |
+    | `design-system` | 0 |
+
+    It's a floor: most plans and audits have more claims than that. A visual draws something (SVG, canvas, or marks sized or placed by data) and changes when a control or mark is used. Tables, filter rows, `<details>` and hover-only CSS don't count. Every visual carries real data; without numbers, use a graph, stepper or matrix instead of inventing some. Interactions by content:
 
     | Content | Interaction |
     |---|---|
@@ -60,7 +71,7 @@ Stay in markdown for short conversational replies, code-only output, terminal in
     | Code, commands | Copy buttons; toggle diff context; wrap toggle for wide lines |
     | Tables, matrices | Sort columns, filter rows, click a row for detail, sticky header where valid |
 
-    Intuitive means controls look clickable (button or chip styling, `cursor:pointer`, a visible hover and focus state), say what they do ("Show blocking only", not "Filter"), work by keyboard, and need no instructions. Everything still reads with JS off: interactions reveal or rearrange content that's already in the DOM.
+    Intuitive means controls look clickable (button or chip styling, `cursor:pointer`, a visible hover and focus state), say what they do ("Show blocking only", not "Filter"), work by keyboard, and need no instructions. Everything still reads with JS off: interactions reveal or rearrange content that's already in the DOM, and drawn visuals keep their data in a table (the ready-made parts do both).
 
 ## 15. Shells and views
 
@@ -113,7 +124,7 @@ Native or CSS-only first. JS only for clipboard, live parameter binding, drag, h
 
 ### 16.1 Dynamic recipes
 
-Pick interactions that serve the content, not decoration. Every page gets at least one; boards, audits, plans, comparisons and editors get at least two. Reuse the small scripts in §18.1 rather than reinventing them.
+Pick interactions that serve the content, not decoration. §14.11 sets the minimum. Copy buttons and filter chips are in the §18.1 script. Twenty-seven parts, seven of them for CI, testing and releases, are ready to use in [visual-parts.html](visual-parts.html), whose index says what each one fits: write a claim and a table, run `scripts/add-parts.mjs`, and the part draws itself. Mix the layouts too: one `panel` for the main visual, `side` and `visual-pair` for the rest. Don't use one part more than twice on a page, or the same set as the last artifact. Write other visuals yourself inside `<figure class="visual" data-visual="name">`.
 
 | Recipe | Content it fits | Behaviour |
 |---|---|---|
@@ -416,7 +427,7 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
 
 ### 18.3 Starters
 
-Each starter is the header plus the lead element for one type. Pick a variant from §17.1, add the CSS each one needs from §16, and keep the header as small as the type allows.
+Each starter is the header plus the lead element for one type. Pick a variant from §17.1, add the CSS each one needs from §16, and keep the header as small as the type allows. The `data-visual` figures name a part from [visual-parts.html](visual-parts.html) that usually fits; swap any that don't match the content.
 
 **`review`**, a PR head then findings on the diff (diff-first variant shown; board/split/annotated in §17.1):
 ```html
@@ -441,7 +452,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
     </div>
   </article>
 </section>
-<section><h2>Risk map</h2>…one row per file, click to jump to its finding…</section>
+<figure class="visual" data-visual="ranking">…risk map: findings per file, select one for its findings…</figure>
 ```
 
 **`explainer`**, a one-line summary then the diagram:
@@ -454,7 +465,9 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 <figure class="diagram">                        <!-- lead element -->
   <svg viewBox="0 0 960 320" width="100%" role="img"><title>{{diagram summary}}</title>…boxes, arrows, hot path in var(--accent)…</svg>
 </figure>
-<section><h2>Trace one request</h2><ol class="steps">…badge, claim, file:line, &lt;details&gt; with the code…</ol></section>
+<figure class="visual" data-visual="sequence">…trace one request between the systems…</figure>
+<figure class="visual" data-visual="graph">…what depends on what; click a node…</figure>
+<section><h2>In the code</h2><ol class="steps">…badge, claim, file:line, &lt;details&gt; with the code…</ol></section>
 ```
 
 **`incident`**, the incident head then the timeline:
@@ -465,6 +478,9 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <div class="tldr"><p>{{Impact, cause, and whether it's fixed, in one paragraph with <mark>the key fact</mark>.}}</p></div>
 </header>
 <section class="timeline">…one .entry per event with time in label role and a collapsed log…</section>   <!-- lead element -->
+<figure class="visual" data-visual="timeline">…the same events at real distances, to show where the time went…</figure>
+<figure class="visual" data-visual="trend">…errors or latency through the incident…</figure>
+<figure class="visual" data-visual="split">…impact by service or customer…</figure>
 ```
 
 **`plan`**, the ask, then the milestone track:
@@ -476,7 +492,10 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <!-- Optional stats strip ONLY when three or more real numbers are the answer (target date, phases, blocked). Otherwise omit it. -->
 </header>
 <section class="milestones">…each milestone: output, verification, status badge…</section>   <!-- lead element -->
-<section><h2>Architecture</h2><svg…></svg></section>
+<figure class="visual" data-visual="graph">…architecture: what changes and what depends on it…</figure>
+<figure class="visual" data-visual="schedule">…the milestones with durations and dependencies…</figure>
+<figure class="visual" data-visual="matrix">…risks…</figure>
+<figure class="visual" data-visual="estimate">…the cost, with a slider for each assumption…</figure>
 ```
 
 **`exploration`**, the question and criteria, then the options:
@@ -488,6 +507,9 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 <section class="options" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">   <!-- lead element -->
   <article class="lead-panel">…same sections in the same order for every option…</article>
 </section>
+<figure class="visual" data-visual="score">…options against the criteria…</figure>
+<figure class="visual" data-visual="scatter">…effort against value…</figure>
+<figure class="visual" data-visual="matrix">…risks of the recommended option…</figure>
 ```
 
 **`audit`**, the question and verdict, then a board or matrix of items by verdict:
@@ -501,6 +523,10 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <div><h3><span class="badge attention">change</span></h3>…</div>
   <div><h3><span class="badge blocking">remove</span></h3>…</div>
 </section>
+<figure class="visual" data-visual="ranking">…items by size, cost or usage…</figure>
+<figure class="visual" data-visual="heatmap">…items against the audit dimensions…</figure>
+<figure class="visual" data-visual="graph">…what depends on each item…</figure>
+<figure class="visual" data-visual="scatter">…effort against value of each change…</figure>
 ```
 
 **`status`**, the period, the TL;DR, then blockers (a stat strip only when the numbers are the answer):
@@ -512,6 +538,9 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 </header>
 <div class="stats">…optional: only when 3–5 real numbers are the answer…</div>   <!-- lead element with .blockers -->
 <section class="blockers">…blockers with owner, next step, and status badge…</section>
+<figure class="visual" data-visual="trend">…progress by week…</figure>
+<figure class="visual" data-visual="schedule">…what is left, with dependencies…</figure>
+<figure class="visual" data-visual="matrix">…risks…</figure>
 ```
 
 **`pr-writeup`**, PR head and motivation, then before/after:
@@ -525,6 +554,8 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <div><h3>Before</h3>…same frame, old state highlighted…</div>
   <div><h3>After</h3>…same frame, change highlighted…</div>
 </section>
+<figure class="visual" data-visual="graph">…what the change touches…</figure>
+<figure class="visual" data-visual="change">…size or timing, before and after…</figure>
 ```
 
 **`prototype`**, controls and live subject:
@@ -538,6 +569,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <div class="lead-panel" id="subject">…live subject…</div>
 </section>
 <pre id="values"></pre>
+<!-- The controls must visibly change the subject; that is this type's interactive visual. -->
 ```
 
 **`diagram`**, figures with copy-SVG controls:
@@ -552,6 +584,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <button class="small copy" data-copy="svg-1">Copy SVG</button>
   <pre id="svg-1" hidden>{{SVG source}}</pre>
 </figure>
+<figure class="visual" data-visual="graph">…the same system, with links to trace…</figure>
 ```
 
 **`design-system`**, tokens rendered as themselves:
@@ -573,6 +606,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <h1>{{Triage the backlog}}</h1><button class="primary" data-copy="export">Copy as JSON</button>
 </header>
 <section class="controls">…draggable cards, toggles, or fields…</section>   <!-- lead element -->
+<figure class="visual">…your own script: a bar per bucket that redraws with every edit…</figure>
 <pre id="export" hidden></pre>
 ```
 
@@ -583,6 +617,8 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
   <h1>{{Deck title}}</h1>
   <p class="lead">{{Subtitle}}</p>
 </section>
+<section class="slide"><h2>{{One claim}}</h2><figure class="visual" data-visual="trend">…the numbers behind it…</figure></section>
+<section class="slide"><h2>{{How it works}}</h2><figure class="visual" data-visual="steps">…walk through it live…</figure></section>
 ```
 
 ## 19. Workflow
@@ -590,7 +626,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 - **Ask what it's for.** Purpose and audience decide the page type. A plan for the author and a plan for leadership are different artifacts.
 - **Pick the page type, then the variant, then build the lead element first.** Write the diff, timeline, diagram, scorecard, or controls before any prose. The header comes second, and it's the type's header, not a generic one.
 - **Don't start from another artifact.** Start from the §18.3 starter and a §17.1 variant. Copying an older page copies its structure too.
-- **Choose at least one interaction from §16.1.** Boards and audits get two. If the content could be filtered, sorted, weighted, stepped, or inspected and isn't, the page is static.
+- **List the main claims, then choose a visual for each.** Collect its data before writing the page. If a section could be a chart, graph, stepper, scorecard or matrix and is prose or a table instead, the page isn't done.
 - **For explorations, vary the options.** "Vary layout, tone, and density." Options that look alike can't be compared.
 - **Chain artifacts.** Brainstorm → plan → micro-app for the painful section, one file per stage, `NN-stage-topic.html`. Implement the approved plan in a fresh session that starts from these files.
 - **Every step names an output or a check.** Each milestone states what exists when it's done and how that's verified.
@@ -606,7 +642,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 - [ ] **Page type declared** in `<meta name="page-type">`, from §17. ✓auto
 - [ ] **Lead element first.** The type's main element is present and on the first screen. ✓auto
 - [ ] **Sameness test.** Swap in content of a different type: would this layout still fit? If yes, rebuild from the starter. Did you pick a variant (§17.1) different from the last artifact of this type?
-- [ ] **Interaction present.** At least one §16.1 interaction works from the keyboard; boards/audits/plans/editors have two; counts and state update. ✓manual
+- [ ] **Interactive visuals.** Every main claim has one, the page meets its §14.11 minimum, and no control is dead. ✓auto. Each control changes the right thing and works from the keyboard. ✓manual
 - [ ] **Tabs earned.** Tabs only for 2–6 genuinely separate views; otherwise one page. ✓auto (warns)
 - [ ] **Stats optional and earned.** No stat strip by default; add one only when three or more real numbers are themselves the answer and the reader acts on them. No filler or header-ornament tiles. ✓auto (warns under 3)
 - [ ] **Short surface, full detail.** About two screens visible on load; the complete evidence is in the page behind `<details>`, expandable rows, or hover detail, not cut.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check an HTML artifact against the DESIGN.md §17 and §20 rules a script can verify: page type and lead element, static rules, overflow, dark theme.
+// Check an HTML artifact against the DESIGN.md §17 and §20 rules a script can verify: page type and lead element, interactive visuals, static rules, overflow, dark theme.
 // Usage: node check.mjs <file.html> [--out <dir>] [--no-shots]
 // Exit code 0 = pass, 1 = failures found, 2 = usage or browser error.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync } from 'node:fs';
@@ -20,22 +20,22 @@ if (!browser) { console.error('No Edge or Chrome found; set BROWSER to its path.
 const src = readFileSync(file, 'utf8');
 const failures = [], warnings = [], notes = [];
 
-// Page types (DESIGN.md §17): the lead element that must open the page and whether tabs belong.
+// Page types (DESIGN.md §17): the lead element that must open the page, whether tabs belong, and the fewest interactive visuals (§14.11).
 // Stat strips are optional on every type; check only warns on a 1–2 tile strip.
 const TYPES = {
-  exploration:     { lead: '.options, .board',                    tabs: false },
-  plan:            { lead: '.milestones, .timeline',              tabs: true  },
-  review:          { lead: '.findings, .diff, .diff-wrap',        tabs: false },
-  'pr-writeup':    { lead: '.before-after, .diff, .diff-wrap',    tabs: false },
-  explainer:       { lead: 'figure svg, .diagram svg, .demo',     tabs: false },
-  incident:        { lead: '.timeline',                           tabs: false },
-  status:          { lead: '.stats, .blockers',                   tabs: false },
-  audit:           { lead: '.board, .matrix, .tbl, table',        tabs: true  },
-  'design-system': { lead: '.swatch, .specimen, .token',          tabs: true  },
-  prototype:       { lead: '.controls input, .controls button',   tabs: false },
-  diagram:         { lead: 'figure svg',                          tabs: false },
-  editor:          { lead: '.controls, [draggable="true"], .editor', tabs: false },
-  deck:            { lead: '.slide',                              tabs: false },
+  exploration:     { lead: '.options, .board',                    tabs: false, visuals: 3 },
+  plan:            { lead: '.milestones, .timeline',              tabs: true, visuals: 4 },
+  review:          { lead: '.findings, .diff, .diff-wrap',        tabs: false, visuals: 1 },
+  'pr-writeup':    { lead: '.before-after, .diff, .diff-wrap',    tabs: false, visuals: 2 },
+  explainer:       { lead: 'figure svg, .diagram svg, .demo',     tabs: false, visuals: 3 },
+  incident:        { lead: '.timeline',                           tabs: false, visuals: 3 },
+  status:          { lead: '.stats, .blockers',                   tabs: false, visuals: 3 },
+  audit:           { lead: '.board, .matrix, .tbl, table',        tabs: true, visuals: 4 },
+  'design-system': { lead: '.swatch, .specimen, .token',          tabs: true, visuals: 0 },
+  prototype:       { lead: '.controls input, .controls button',   tabs: false, visuals: 1 },
+  diagram:         { lead: 'figure svg',                          tabs: false, visuals: 1 },
+  editor:          { lead: '.controls, [draggable="true"], .editor', tabs: false, visuals: 1 },
+  deck:            { lead: '.slide',                              tabs: false, visuals: 2 },
 };
 const pageType = (src.match(/<meta[^>]+name=["']page-type["'][^>]+content=["']([^"']+)/i) || src.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']page-type["']/i) || [])[1];
 const type = TYPES[pageType];
@@ -60,13 +60,18 @@ const here = dirname(fileURLToPath(import.meta.url));
 const probe = '<script>' + readFileSync(join(here, 'probe.js'), 'utf8') + '</script>';
 const leadParam = type ? `&lead=${encodeURIComponent(type.lead)}` : '';
 const work = mkdtempSync(join(tmpdir(), 'artifact-check-'));
-writeFileSync(join(work, 'probe.html'), src.replace(/<\/body>/i, probe + '</body>'));
+const withoutFonts = s => s.replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/gi, '');
+// drive.js changes the page as it operates the controls, so it gets its own frame. Its stubs must exist before the page's scripts run.
+const drive = '<script>' + readFileSync(join(here, 'drive.js'), 'utf8') + '</script>';
+const addDrive = s => /<head[^>]*>/i.test(s) ? s.replace(/<head[^>]*>/i, m => m + drive) : drive + s;
+const writePages = s => { writeFileSync(join(work, 'probe.html'), s.replace(/<\/body>/i, () => probe + '</body>')); writeFileSync(join(work, 'drive.html'), addDrive(s)); };
+writePages(src);
 const frames = [[400, 'light'], [400, 'dark'], [1440, 'light'], [1440, 'dark']];
-writeFileSync(join(work, 'wrap.html'), `<html><body><pre id="r"></pre>${frames.map(([w, t]) => `<iframe src="probe.html?t=${t}${leadParam}" width="${w}" height="900"></iframe>`).join('')}
+writeFileSync(join(work, 'wrap.html'), `<html><body><pre id="r"></pre>${frames.map(([w, t]) => `<iframe src="probe.html?t=${t}${leadParam}" width="${w}" height="900"></iframe>`).join('')}<iframe src="drive.html" width="1440" height="900"></iframe>
 <script>addEventListener('message',e=>{document.getElementById('r').textContent+=e.data+'\\n'})</script></body></html>`);
 
 // A hung browser must not stall the check or leave headless Edge/Chrome behind: see headless-browser.mjs.
-const run = headless(browser, work, ['--allow-file-access-from-files', '--virtual-time-budget=8000']);
+const run = headless(browser, work, ['--allow-file-access-from-files', '--virtual-time-budget=20000']);
 const unescape = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const probeFrames = () => {
   const dom = run(['--dump-dom', pathToFileURL(join(work, 'wrap.html')).href]);
@@ -74,11 +79,13 @@ const probeFrames = () => {
 };
 let results;
 try { results = probeFrames(); } catch (e) { console.error('browser run failed: ' + e.message); process.exit(2); }
-if (results.length < frames.length) {
+if (results.length <= frames.length) {
   // Usually a stalled Google Fonts request (offline or blocked). Retry once without the font links; the fallback stacks are metrically close.
-  writeFileSync(join(work, 'probe.html'), src.replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/gi, '').replace(/<\/body>/i, probe + '</body>'));
-  try { results = probeFrames(); notes.push('probe retried without Google Fonts (request stalled); layout judged on fallback fonts'); } catch (e) { console.error('browser retry failed: ' + e.message); process.exit(2); }
+  writePages(withoutFonts(src));
+  try { results = probeFrames(); if (results.length > frames.length) notes.push('probe retried without Google Fonts (request stalled); layout judged on fallback fonts'); } catch (e) { console.error('browser retry failed: ' + e.message); process.exit(2); }
 }
+const driven = results.find(r => r.drive);
+results = results.filter(r => !r.drive);
 if (results.length < frames.length) failures.push(`only ${results.length}/${frames.length} probe frames reported even without web fonts: a page script error is stopping probe.js`);
 
 const bgs = {};
@@ -111,6 +118,16 @@ if (type && desk) {
   if (!type.tabs && desk.tabs >= 2) warnings.push(`${desk.tabs} tabs on a "${pageType}" page; §17 says one page. Stack the sections unless they're genuinely separate views`);
   if (desk.stats > 0 && desk.stats < 3) warnings.push(`only ${desk.stats} stat tile(s); use three or more real numbers, or drop the strip`);
 }
+// Interactive visuals (§14.11), judged by operating the page: drive.js.
+if (!driven) failures.push('the controls could not be tested: a control leaves the page, a script stops drive.js, or operating the page takes too long');
+else {
+  const { live, still, dead, broken } = driven, quote = l => l.map(s => `"${s}"`).join(', ');
+  if (type && live.length < type.visuals) failures.push(`${live.length} interactive visual(s); a "${pageType}" page needs at least ${type.visuals}.${live.length ? ` Responds: ${quote(live)}.` : ''}${still.length ? ` Static, nothing on it responds: ${quote(still.slice(0, 5))}.` : ''} Turn the page's main claims into visuals; ready-made parts are in references/visual-parts.html`);
+  else if (still.length) warnings.push(`static visual(s), nothing on them responds: ${quote(still.slice(0, 5))}`);
+  if (broken.length) failures.push(`visual part(s) that could not be drawn: ${broken.join('; ')}. Correct the table in that figure`);
+  if (dead.length) failures.push(`control(s) that change nothing when used: ${quote(dead.slice(0, 6))}. Wire them up or remove them`);
+  notes.push(`${live.length} interactive visual(s), ${driven.controls} control(s) operated${driven.skipped ? `, ${driven.skipped} more not tested: try those by hand` : ''}`);
+}
 const views = results[0]?.res.map(v => v.view) || [];
 
 // Full-page screenshots for a human look: every view at 1440, and light + dark at 400.
@@ -121,7 +138,8 @@ if (shots) {
   const name = basename(file, '.html');
   const cap = h => Math.min(Math.max(h || 900, 900), 16000);
   const pick = `<script>(()=>{const t=new URLSearchParams(location.search);const v=t.get('view'),th=t.get('t');if(th)document.documentElement.dataset.theme=th;if(v){const r=document.getElementById(v);if(r)r.checked=true;}})()</script>`;
-  writeFileSync(join(work, 'page.html'), src.replace(/<\/body>/i, pick + '</body>'));
+  // No transitions: a capture taken mid-fade after the theme switch shows unreadable buttons that aren't in the page.
+  writeFileSync(join(work, 'page.html'), src.replace(/<\/body>/i, () => '<style>*,*::before,*::after{transition:none!important}</style>' + pick + '</body>'));
   const files = [];
   // Tall pages are saved as slices so each image stays readable at full resolution (a single 4000px+ image gets downscaled).
   const slice = (label, width, total, frames, sliceH) => {

@@ -29,19 +29,21 @@ Read these before drafting. Where anything below or in `references/` disagrees, 
 
 | Need | Lines |
 |---|---|
-| §14 universal requirements | 37–63 |
-| §16 structural patterns (incl. filter chips) and §16.1 dynamic recipes | 84–129 |
-| §17 page types and §17.1 composition variants | 130–171 |
-| §18.1 base block (always) | 176–395 |
-| §18.3 starter for your page type | 420–590 |
-| §20 review checklist | 605–628 |
+| §14 universal requirements | 40–75 |
+| §16 structural patterns (incl. filter chips) and §16.1 dynamic recipes | 96–141 |
+| §17 page types and §17.1 composition variants | 142–185 |
+| §18.1 base block (always) | 190–403 |
+| §18.3 starter for your page type | 428–623 |
+| §20 review checklist | 638–661 |
 
 Non-negotiables from those sections:
 - One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Bricolage Grotesque, Inter Tight, JetBrains Mono).
 - Pick the page type first (§17), then a composition variant (§17.1), and declare the type: `<meta name="page-type" content="…">`.
 - Build the type's lead element first, and put it directly after the header.
 - Tabs only for 2–6 genuinely separate views. Stat tiles are never default furniture: add a strip only when three or more real numbers are themselves the answer; otherwise leave it out.
-- Detailed, intuitive, and interactive by default (§14.4, §14.11, §16.1): a short surface with full evidence one click away, and at least one interaction that serves the content (filter, sort, toggle, expand, step through, weight, hover detail, copy); boards, audits, plans and editors get two. Controls say what they do.
+- Detailed, intuitive, and interactive by default (§14.4, §14.11, §16.1): every main claim gets its own interactive visual in the first version, with the full evidence one click away. `check.mjs` operates the page and fails it below the minimum: 4 for plans and audits, 3 for explorations, explainers, incidents and status reports, 2 for PR writeups and decks, 1 for reviews, prototypes, diagrams and editors. The minimum is a floor, not the target. A table, a filter row or `<details>` doesn't count as a visual. Controls say what they do.
+- Start visuals from [references/visual-parts.html](references/visual-parts.html): 27 ready-made parts and three layouts: charts, heatmap, scatter, treemap, flow, graph, sequence, timeline, schedule, scorecard, radar and estimator, plus software delivery (CI pipeline, build history, flaky tests, test pyramid, requirement coverage, branches, environments), each part drawn from a plain table. Copy the figures, then run `scripts/add-parts.mjs <page.html>` to inline their CSS and script. Vary them: no part more than twice on a page, and not the same set as the last artifact. **List the claims and collect the data each visual needs before writing the page.** Never invent numbers to fill a chart; use a graph, stepper or matrix when there are none.
+- The ponytail rules ("shortest diff", "skip it", "fewest files") don't apply to an artifact's content or visuals.
 - Vary the skeleton, not just the words: two artifacts of the same type should not share a variant unless the content forces it.
 - Prose runs full width (no `ch` cap).
 - `class="long"` only on code tokens over about 20 characters. On shorter code it makes the checker fail with "short code split across lines".
@@ -79,15 +81,15 @@ Read the one that matches (several if the request spans categories) for layout p
 
 1. Save a descriptive kebab-case `.html` file in the working directory, or in the scratchpad for throwaway pages. For a chain (brainstorm → plan → editor), use `NN-stage-topic.html` in one folder.
 2. **Verify in a browser** (§19, §20): run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <file.html> --out <scratch>/shots`.
-   - **What it checks:** the declared page type and its lead element on the first screen, plus tabs on a single-view type and 1–2 tile stat strips (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
+   - **What it checks:** the number of visuals that respond when operated, and controls that change nothing. The declared page type and its lead element on the first screen, plus tabs on a single-view type and 1–2 tile stat strips (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
    - **Layout defects it catches:** text crushed into a narrow column, panels stretched past their content, side-by-side columns of very different heights, code lines cut off, and SVG labels that are clipped, crossed by a connector, overflowing their box, or overlapping.
    - Fix every failure and rerun until it prints PASS.
    - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items: numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.
-   - Click-through checks (copy buttons, controls) are manual.
+   - The script knows that a control changes something, not that it changes the right thing. Try each one yourself.
 3. **Upload as a private draft** with the `publish` skill and return the draft URL together with the local file's full path. Publish publicly only when the user says "publish" in the current turn. If they said not to upload, report the local path.
 
 Use claude.ai's built-in Artifact tool only when the user asks for a claude.ai artifact. The default host is the artifact server.
 
 ## Cost
 
-HTML costs 2 to 4 times the tokens of markdown. Spend them where reading, sharing, or interaction pays that back. Don't manufacture a use case, and bad-looking HTML is worse than good markdown.
+HTML costs 2 to 4 times the tokens of markdown. Spend them on the interactive visuals, not on prose, and don't cut visuals to save tokens. Don't manufacture a use case, and bad-looking HTML is worse than good markdown.

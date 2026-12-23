@@ -30,6 +30,7 @@ If the content is dense reference material that the reader will study on their o
 ## What's load-bearing
 
 - Keyboard navigation. A deck without arrow keys is a webpage that has slides on it.
+- At least two slides with an interactive visual, which `check.mjs` counts. Take them from [visual-parts.html](visual-parts.html). The skeleton leaves the arrow keys and space to a focused visual.
 - Real fullscreen behavior. Add a "press F to fullscreen" hint or a button. Browser chrome is distracting in a presentation.
 - Slide counter. The presenter and audience both want to know where they are.
 - Aspect-ratio handling. Default to 16:9 with letterboxing on other aspect ratios — don't let layout shift between slides.
@@ -89,6 +90,7 @@ If the content is dense reference material that the reader will study on their o
       document.getElementById('i').textContent = i + 1;
     }
     document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.target.matches('input, select, textarea') || (e.key === ' ' && e.target.closest('button, summary, [role="button"]'))) return;
       if (e.key === 'ArrowRight' || e.key === ' ') go(i + 1);
       else if (e.key === 'ArrowLeft') go(i - 1);
       else if (e.key === 'f') document.documentElement.requestFullscreen();

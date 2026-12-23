@@ -1,0 +1,935 @@
+<!-- Interactive visual parts for artifacts.
+     1. Copy the figures you need into the page and replace the claim (figcaption) and the table rows.
+     2. Run: node ~/.agents/skills/html-artifacts/scripts/add-parts.mjs <page.html>   It inlines the CSS and script; don't copy those by hand.
+     Each part draws itself from its table, so the data stays readable without JS. You only need to read this file as far as the CSS.
+
+     Part       Fits                                 Columns
+     trend      change over time, stacked            label | one per series                          amount/share, inspect
+     change     before and after, per item           name | before | after | detail                  values/percent, inspect
+     ranking    sizes, costs, counts                 name | value | detail                           sort, inspect
+     split      what a total is made of              name | value | detail                           inspect
+     heatmap    a number for every row and column    row | one per column                            shade by table/row, inspect
+     scatter    effort against value, any two scores name | x 0-10 | y 0-10 | detail                 best only, inspect
+     score      options against criteria             criterion | one 0-5 column per option           weight sliders
+     estimate   a total that depends on assumptions  driver | low | start | high | each              one slider per driver
+     graph      dependencies, architecture           node | column | links to | detail               trace links
+     steps      a flow or walkthrough                step | what happens                             prev/next, arrow keys
+     sequence   messages between systems or people   from | to | message | detail                    prev/next, arrow keys
+     timeline   events at real distances in time     time (number) | event | bad, ok or info | detail   scrub, inspect
+     schedule   milestones with dependencies         task | days | after | detail                    duration slider, inspect
+     lines      several measures against load/time   x (number) | one per series                      hide a series, inspect
+     flow       where an amount goes                 from | to | amount | detail                     trace, inspect
+     treemap    size by group                        name | group | value | detail                   filter by group, inspect
+     funnel     drop-off through stages              stage | count | detail                          of start/of previous, inspect
+     radar      profiles of a few options            criterion (3 or more) | one 0-5 per option      pick an option
+     target     actual against target, higher wins   name | actual | target | detail                 tolerance slider, inspect
+     matrix     risks                                risk | likelihood | impact (1-3 or Low, Medium, High) | detail     high only, inspect
+
+     Software delivery. Status words: pass, fail, unstable, skipped, aborted, running, none. Jenkins and JUnit words (SUCCESS, FAILURE, passed) work too.
+     pipeline      CI stages, parallel ones stacked   stage | column | minutes | status | detail    size by time, problems only
+     builds        build history                      build | result | minutes | detail              failed only, inspect
+     runs          flaky and broken tests             test | one status per build                   flaky only, broken only
+     pyramid       tests by level                     level (slowest first) | tests | minutes | detail   count/time
+     trace         requirements against tests         requirement | one status per test type        gaps only, inspect
+     branches      commits, branches and merges       commit (oldest first) | branch | parents | detail   trace history
+     environments  versions deployed where            service | one version per environment, newest first   drift only, inspect
+
+     Layouts, so a page isn't one stack of full-width charts: add the class "panel" to frame the main visual (one per page) or "side" to put
+     the drawing on the left and its explanation on the right, or wrap two figures in a div with the class "visual-pair" to set them side by side.
+
+     data-unit on the figure names the unit. Pick the form the claim needs, and vary them: don't use one part more than twice on a page,
+     or the same set as the last artifact. For anything else (a simulator, map, tree, UI mock-up) write your own inside
+     a figure with class="visual" and its own data-visual name, and add data-mark to drawn HTML shapes that have no inline size, so check.mjs sees them. -->
+
+<figure class="visual" data-visual="trend" data-unit="commits">
+  <figcaption>Test-only commits doubled between March and June</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Month</th><th>Tests only</th><th>App only</th><th>Both</th></tr></thead>
+    <tbody>
+      <tr><td>Jan</td><td>11</td><td>42</td><td>6</td></tr><tr><td>Feb</td><td>12</td><td>38</td><td>9</td></tr>
+      <tr><td>Mar</td><td>14</td><td>51</td><td>7</td></tr><tr><td>Apr</td><td>21</td><td>47</td><td>5</td></tr>
+      <tr><td>May</td><td>25</td><td>40</td><td>8</td></tr><tr><td>Jun</td><td>29</td><td>44</td><td>4</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="ranking" data-unit="s">
+  <figcaption>Two suites take most of the build time</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Suite</th><th>Seconds</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Browser</td><td>840</td><td>One browser per class, no reuse.</td></tr>
+      <tr><td>Database</td><td>410</td><td>Rebuilds the schema for every class.</td></tr>
+      <tr><td>Unit</td><td>95</td><td>Runs in parallel already.</td></tr>
+      <tr><td>Contract</td><td>60</td><td>Uses recorded responses.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="graph">
+  <figcaption>Requests and nightly jobs share one queue and one database</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Node</th><th>Column</th><th>Links to</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Web app</td><td>1</td><td>API</td><td>Serves the pages.</td></tr>
+      <tr><td>Scheduler</td><td>1</td><td>Queue</td><td>Adds the nightly jobs.</td></tr>
+      <tr><td>API</td><td>2</td><td>Queue, Database</td><td>Validates and stores requests.</td></tr>
+      <tr><td>Queue</td><td>3</td><td>Worker</td><td>Holds jobs until a worker is free.</td></tr>
+      <tr><td>Worker</td><td>4</td><td>Database</td><td>Runs the jobs and writes results.</td></tr>
+      <tr><td>Database</td><td>5</td><td></td><td>One shared schema.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="steps">
+  <figcaption>A request is saved before the job runs</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Submit</td><td>The page posts the form to the API.</td></tr>
+      <tr><td>Save</td><td>The API stores the request and returns its id.</td></tr>
+      <tr><td>Queue</td><td>A job with that id is added to the queue.</td></tr>
+      <tr><td>Run</td><td>A worker picks up the job and writes the result.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="score">
+  <figcaption>Splitting the repository wins unless atomic changes matter most</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Criterion</th><th>Split</th><th>Keep together</th><th>Mirror</th></tr></thead>
+    <tbody>
+      <tr><td>Build speed</td><td>5</td><td>2</td><td>3</td></tr>
+      <tr><td>Atomic changes</td><td>1</td><td>5</td><td>3</td></tr>
+      <tr><td>Clear ownership</td><td>5</td><td>2</td><td>2</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="matrix">
+  <figcaption>One risk needs a decision before work starts</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Two PRs per change</td><td>3</td><td>3</td><td>Agree the merge order first.</td></tr>
+      <tr><td>Version drift</td><td>2</td><td>3</td><td>Pin the artifact version in one place.</td></tr>
+      <tr><td>Lost history</td><td>1</td><td>2</td><td>Move the folder with its history.</td></tr>
+      <tr><td>Stale docs</td><td>3</td><td>1</td><td>Update the build page in the same PR.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="schedule">
+  <figcaption>The pipeline work decides the end date</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Task</th><th>Days</th><th>After</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Create repository</td><td>2</td><td></td><td>Done when an empty build passes.</td></tr>
+      <tr><td>Move tests</td><td>5</td><td>Create repository</td><td>Done when all tests compile.</td></tr>
+      <tr><td>Build pipeline</td><td>8</td><td>Create repository</td><td>Done when a PR runs the full suite.</td></tr>
+      <tr><td>Switch over</td><td>2</td><td>Move tests, Build pipeline</td><td>Done when the old folder is gone.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="change" data-unit="ms">
+  <figcaption>Startup improved most, and search got slower</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Page</th><th>Before</th><th>After</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Startup</td><td>820</td><td>310</td><td>Loads two bundles instead of nine.</td></tr>
+      <tr><td>Dashboard</td><td>640</td><td>450</td><td>Charts load after the table.</td></tr>
+      <tr><td>Search</td><td>280</td><td>340</td><td>The new filter runs on every key press.</td></tr>
+      <tr><td>Export</td><td>510</td><td>490</td><td>Not changed on purpose.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="split" data-unit="MB">
+  <figcaption>Most of the image is dependencies we could share</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Layer</th><th>Size</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Dependencies</td><td>412</td><td>Same files in all four images.</td></tr>
+      <tr><td>Base image</td><td>188</td><td>Already shared.</td></tr>
+      <tr><td>Application</td><td>74</td><td>Changes with every build.</td></tr>
+      <tr><td>Assets</td><td>26</td><td>Fonts and icons.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="heatmap" data-unit="failures">
+  <figcaption>Failures cluster on Monday mornings</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Day</th><th>06:00</th><th>09:00</th><th>12:00</th><th>15:00</th><th>18:00</th></tr></thead>
+    <tbody>
+      <tr><td>Mon</td><td>4</td><td>19</td><td>8</td><td>5</td><td>2</td></tr>
+      <tr><td>Tue</td><td>2</td><td>7</td><td>4</td><td>3</td><td>1</td></tr>
+      <tr><td>Wed</td><td>1</td><td>6</td><td>3</td><td>4</td><td>2</td></tr>
+      <tr><td>Thu</td><td>2</td><td>5</td><td>4</td><td>3</td><td>1</td></tr>
+      <tr><td>Fri</td><td>1</td><td>4</td><td>2</td><td>6</td><td>3</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="scatter">
+  <figcaption>Two fixes give most of the value for little effort</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Fix</th><th>Effort</th><th>Value</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Cache the lookup</td><td>2</td><td>9</td><td>One place, already measured.</td></tr>
+      <tr><td>Pool connections</td><td>3</td><td>7</td><td>Needs a config change.</td></tr>
+      <tr><td>Rewrite the parser</td><td>9</td><td>8</td><td>Worth it only with the new format.</td></tr>
+      <tr><td>Tidy the logs</td><td>2</td><td>3</td><td>Helps support, not users.</td></tr>
+      <tr><td>Split the service</td><td>8</td><td>4</td><td>No clear owner yet.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="estimate" data-unit="hours">
+  <figcaption>Reviews cost more than moving the tests</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Driver</th><th>Low</th><th>Start</th><th>High</th><th>Hours each</th></tr></thead>
+    <tbody>
+      <tr><td>Tests to move</td><td>20</td><td>60</td><td>120</td><td>0.5</td></tr>
+      <tr><td>Reviews</td><td>5</td><td>15</td><td>40</td><td>3</td></tr>
+      <tr><td>Pipelines</td><td>1</td><td>3</td><td>6</td><td>4</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="sequence">
+  <figcaption>The page gets its answer before the job starts</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>From</th><th>To</th><th>Message</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Page</td><td>API</td><td>Submit form</td><td>The API validates it first.</td></tr>
+      <tr><td>API</td><td>Queue</td><td>Add job</td><td>The job carries only the request id.</td></tr>
+      <tr><td>API</td><td>Page</td><td>Accepted</td><td>The page shows the request id.</td></tr>
+      <tr><td>Queue</td><td>Worker</td><td>Start job</td><td>Retries three times.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="timeline" data-unit="min">
+  <figcaption>Finding the cause took longer than fixing it</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Minute</th><th>Event</th><th>Kind</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Errors start</td><td>bad</td><td>The new pool limit goes live.</td></tr>
+      <tr><td>6</td><td>Alert fires</td><td>info</td><td>The threshold is five minutes.</td></tr>
+      <tr><td>41</td><td>Cause found</td><td>info</td><td>The pool was full.</td></tr>
+      <tr><td>48</td><td>Limit raised</td><td>ok</td><td>Config change, no deploy.</td></tr>
+      <tr><td>55</td><td>Errors stop</td><td>ok</td><td>Backlog cleared.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual panel" data-visual="lines" data-unit="ms">
+  <figcaption>The new version stays fast as load grows</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Users</th><th>New</th><th>Current</th><th>Limit</th></tr></thead>
+    <tbody>
+      <tr><td>50</td><td>190</td><td>210</td><td>800</td></tr>
+      <tr><td>100</td><td>205</td><td>260</td><td>800</td></tr>
+      <tr><td>200</td><td>240</td><td>410</td><td>800</td></tr>
+      <tr><td>400</td><td>310</td><td>780</td><td>800</td></tr>
+      <tr><td>800</td><td>470</td><td>1450</td><td>800</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="flow" data-unit="requests/s">
+  <figcaption>Almost half of the requests never reach the database</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>From</th><th>To</th><th>Amount</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Web</td><td>Cache</td><td>340</td><td>Answered without a query.</td></tr>
+      <tr><td>Web</td><td>API</td><td>410</td><td>Signed-in pages.</td></tr>
+      <tr><td>Partners</td><td>API</td><td>250</td><td>Bulk calls at night.</td></tr>
+      <tr><td>API</td><td>Database</td><td>560</td><td>One query per call.</td></tr>
+      <tr><td>API</td><td>Rejected</td><td>100</td><td>Failed validation.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<div class="visual-pair">
+<figure class="visual" data-visual="treemap" data-unit="k lines">
+  <figcaption>Two modules hold most of the code</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Module</th><th>Group</th><th>Size</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Orders</td><td>App</td><td>48</td><td>Oldest module.</td></tr>
+      <tr><td>Billing</td><td>App</td><td>31</td><td>Shares models with Orders.</td></tr>
+      <tr><td>Search</td><td>App</td><td>12</td><td>Rewritten last year.</td></tr>
+      <tr><td>Browser tests</td><td>Tests</td><td>26</td><td>Mostly page objects.</td></tr>
+      <tr><td>Unit tests</td><td>Tests</td><td>9</td><td>Fast.</td></tr>
+    </tbody></table></div></details>
+</figure>
+<figure class="visual" data-visual="funnel" data-unit="people">
+  <figcaption>Most people leave at the address step</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Stage</th><th>Count</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Basket</td><td>1200</td><td>Everyone with an item.</td></tr>
+      <tr><td>Address</td><td>640</td><td>Nine required fields.</td></tr>
+      <tr><td>Payment</td><td>560</td><td>Card or invoice.</td></tr>
+      <tr><td>Done</td><td>520</td><td>Order placed.</td></tr>
+    </tbody></table></div></details>
+</figure>
+</div>
+
+<figure class="visual" data-visual="pipeline" data-unit="min">
+  <figcaption>Browser tests hold up the whole pipeline</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Stage</th><th>Column</th><th>Minutes</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Checkout</td><td>1</td><td>1</td><td>pass</td><td>Shallow clone.</td></tr>
+      <tr><td>Build</td><td>2</td><td>9</td><td>pass</td><td>Maven, changed modules only.</td></tr>
+      <tr><td>Unit tests</td><td>3</td><td>6</td><td>pass</td><td>4,210 tests.</td></tr>
+      <tr><td>Database tests</td><td>3</td><td>14</td><td>unstable</td><td>Two tests failed, then passed on retry.</td></tr>
+      <tr><td>Browser tests</td><td>3</td><td>38</td><td>fail</td><td>Login timed out on one agent.</td></tr>
+      <tr><td>Deploy to test</td><td>4</td><td>0</td><td>skipped</td><td>Skipped because a stage failed.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="builds" data-unit="min">
+  <figcaption>Builds got slower before they started failing</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Build</th><th>Result</th><th>Minutes</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>#411</td><td>pass</td><td>41</td><td>Nightly.</td></tr>
+      <tr><td>#412</td><td>pass</td><td>43</td><td>Nightly.</td></tr>
+      <tr><td>#413</td><td>pass</td><td>52</td><td>New browser version.</td></tr>
+      <tr><td>#414</td><td>unstable</td><td>55</td><td>One retry.</td></tr>
+      <tr><td>#415</td><td>pass</td><td>57</td><td>Nightly.</td></tr>
+      <tr><td>#416</td><td>fail</td><td>63</td><td>Login timeout.</td></tr>
+      <tr><td>#417</td><td>fail</td><td>66</td><td>Login timeout.</td></tr>
+      <tr><td>#418</td><td>aborted</td><td>30</td><td>Stopped by hand.</td></tr>
+      <tr><td>#419</td><td>pass</td><td>44</td><td>Browser version pinned.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="runs">
+  <figcaption>Two tests are flaky and one is really broken</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Test</th><th>#412</th><th>#413</th><th>#414</th><th>#415</th><th>#416</th><th>#417</th><th>#418</th></tr></thead>
+    <tbody>
+      <tr><td>LoginTest</td><td>pass</td><td>pass</td><td>fail</td><td>pass</td><td>fail</td><td>pass</td><td>pass</td></tr>
+      <tr><td>ExportTest</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>fail</td><td>fail</td><td>fail</td></tr>
+      <tr><td>SearchTest</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td></tr>
+      <tr><td>ReportTest</td><td>pass</td><td>fail</td><td>pass</td><td>pass</td><td>pass</td><td>fail</td><td>pass</td></tr>
+      <tr><td>ImportTest</td><td>pass</td><td>pass</td><td>pass</td><td>skipped</td><td>pass</td><td>pass</td><td>pass</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="pyramid">
+  <figcaption>A few browser tests take most of the time</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Level</th><th>Tests</th><th>Minutes</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Browser</td><td>180</td><td>38</td><td>Slowest and most often flaky.</td></tr>
+      <tr><td>API</td><td>640</td><td>14</td><td>Need a database.</td></tr>
+      <tr><td>Unit</td><td>4210</td><td>6</td><td>Run on every commit.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="trace">
+  <figcaption>Two requirements have no passing test</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Requirement</th><th>Unit</th><th>API</th><th>Browser</th><th>Manual</th></tr></thead>
+    <tbody>
+      <tr><td>Sign in</td><td>pass</td><td>pass</td><td>pass</td><td>none</td></tr>
+      <tr><td>Reset password</td><td>pass</td><td>none</td><td>fail</td><td>pass</td></tr>
+      <tr><td>Export to Excel</td><td>none</td><td>fail</td><td>none</td><td>none</td></tr>
+      <tr><td>Audit log</td><td>none</td><td>none</td><td>none</td><td>none</td></tr>
+      <tr><td>Search filters</td><td>pass</td><td>pass</td><td>none</td><td>pass</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="branches">
+  <figcaption>The hotfix never reached the release branch</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Commit</th><th>Branch</th><th>Parents</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>a1</td><td>main</td><td></td><td>Release 14.1.</td></tr>
+      <tr><td>b1</td><td>feature</td><td>a1</td><td>Adds the filter.</td></tr>
+      <tr><td>a2</td><td>main</td><td>a1</td><td>Dependency update.</td></tr>
+      <tr><td>r1</td><td>release</td><td>a2</td><td>Branch for 14.2.</td></tr>
+      <tr><td>b2</td><td>feature</td><td>b1</td><td>Review fixes.</td></tr>
+      <tr><td>a3</td><td>main</td><td>a2, b2</td><td>Merges the feature.</td></tr>
+      <tr><td>a4</td><td>main</td><td>a3</td><td>Hotfix for the login timeout.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="environments">
+  <figcaption>Production is two versions behind on billing</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Service</th><th>Dev</th><th>Test</th><th>Staging</th><th>Production</th></tr></thead>
+    <tbody>
+      <tr><td>Orders</td><td>5.4.2</td><td>5.4.2</td><td>5.4.1</td><td>5.4.1</td></tr>
+      <tr><td>Billing</td><td>3.9.0</td><td>3.9.0</td><td>3.8.2</td><td>3.8.1</td></tr>
+      <tr><td>Search</td><td>7.1.0</td><td>7.1.0</td><td>7.1.0</td><td>7.1.0</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual side" data-visual="radar">
+  <figcaption>The managed service is weakest on control</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Criterion</th><th>Managed</th><th>Self-hosted</th></tr></thead>
+    <tbody>
+      <tr><td>Setup</td><td>5</td><td>2</td></tr>
+      <tr><td>Cost</td><td>3</td><td>4</td></tr>
+      <tr><td>Control</td><td>1</td><td>5</td></tr>
+      <tr><td>Support</td><td>5</td><td>2</td></tr>
+      <tr><td>Scaling</td><td>4</td><td>3</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<figure class="visual" data-visual="target" data-unit="%">
+  <figcaption>Two checks miss their target</figcaption>
+  <details><summary>Data</summary><div class="body scroll"><table>
+    <thead><tr><th>Check</th><th>Actual</th><th>Target</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Line coverage</td><td>84</td><td>80</td><td>Up from 71.</td></tr>
+      <tr><td>Branch coverage</td><td>62</td><td>70</td><td>Error paths are missing.</td></tr>
+      <tr><td>Pages under 2 s</td><td>91</td><td>95</td><td>Reports are the slow ones.</td></tr>
+      <tr><td>Passing builds</td><td>97</td><td>95</td><td>Last 30 days.</td></tr>
+    </tbody></table></div></details>
+</figure>
+
+<style>
+  .visual { margin:0 0 36px; padding-top:14px; border-top:2px solid var(--rule-strong); }
+  .visual > figcaption { font:600 17.5px/1.35 var(--sans); margin:0 0 12px; }
+  .visual > details { margin:4px 0 0; padding:0; border:0; background:none; font-size:13px; }
+  .visual > details > summary { padding:6px 0 6px 18px; font-weight:500; color:var(--ink-soft); } .visual > details > summary::before { top:11px; }
+  .visual .stage { position:relative; margin:4px 0 12px; }
+  .visual .readout { margin:0; padding:10px 14px; border-left:4px solid var(--accent); border-radius:0 8px 8px 0; background:var(--accent-soft); font:14px/1.5 var(--sans); }
+  .visual .stage button { height:auto; font:500 13px/1.35 var(--sans); }
+  .visual .key { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0 0 10px; font:13px/1.4 var(--sans); color:var(--ink-soft); }
+  .visual .key span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:3px; background:var(--c); }
+  .visual .slider { display:grid; grid-template-columns:minmax(90px,180px) minmax(0,1fr) 48px; gap:12px; align-items:center; margin:0 0 8px; font:14px/1.4 var(--sans); }
+  .visual .slider output { text-align:right; font-variant-numeric:tabular-nums; }
+
+  .visual.panel { padding:20px 24px; border:2px solid var(--rule-strong); border-radius:10px; background:var(--surface); box-shadow:var(--shadow-panel); }
+  .visual-pair { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 32px; }
+  @media (min-width:721px) {
+    .visual.side { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); grid-template-rows:auto auto auto 1fr; gap:0 32px; align-items:start; }
+    .visual.side > .stage { grid-column:1; grid-row:1 / span 4; margin:0; } .visual.side > :not(.stage) { grid-column:2; }
+  }
+  .visual svg.draw { display:block; width:100%; height:auto; overflow:visible; }
+  .visual svg.draw text { font:500 13px var(--sans); fill:var(--ink-soft); }
+
+  .v-trend { display:flex; gap:4px; }
+  .visual .v-trend button { flex:1 1 0; min-width:0; padding:4px 0; border:0; border-radius:6px; }
+  .v-trend button:hover, .v-trend button[aria-pressed="true"] { background:var(--well); }
+  .v-trend .stack { display:flex; flex-direction:column-reverse; height:180px; margin:0 12%; }
+  .v-trend .stack i { display:block; background:var(--c); transition:height 160ms; }
+  .v-trend .x { display:block; margin-top:6px; font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--ink-soft); }
+
+  .visual .v-bar { font:500 13px/1.35 var(--sans); display:grid; grid-template-columns:minmax(90px,200px) minmax(0,1fr) 56px; gap:12px; align-items:center; width:100%; padding:7px 6px; border:0; border-radius:6px; text-align:left; }
+  .v-bar:hover, .v-bar[aria-pressed="true"] { background:var(--well); }
+  .v-bar .track { position:relative; height:14px; border-radius:4px; background:var(--well); }
+  .v-bar[aria-pressed="true"] .track { background:var(--rule); }
+  .v-bar .track i { position:absolute; inset:0 auto 0 0; border-radius:4px; background:color-mix(in srgb, var(--ink) 45%, transparent); transition:width 160ms, left 160ms; }
+  .v-bar[aria-pressed="true"] .track i, .v-bar.pick .track i { background:var(--accent); }
+  .v-bar .val { text-align:right; font-variant-numeric:tabular-nums; }
+
+  .v-graph { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:64px; align-items:center; }
+  .v-graph > div { display:grid; gap:14px; }
+  .v-graph { padding-bottom:calc(var(--lanes, 0) * 12px + 12px); }   /* room for links that skip a column */
+  .v-graph + svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .v-graph + svg path { fill:none; stroke:var(--ink-faint); stroke-width:1.5; }
+  .v-graph + svg path.on { stroke:var(--accent); stroke-width:2.5; }
+  .v-graph + svg path.off { opacity:.15; }
+  .visual .v-graph button { position:relative; z-index:1; padding:10px 12px; text-align:left; background:var(--surface); overflow-wrap:anywhere; }
+  .visual .v-graph button.on { border-color:var(--accent); }
+  .visual .v-graph button.off { opacity:.4; }
+  .visual .v-graph button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); }
+
+  .v-steps { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
+  .visual .v-steps button { position:relative; padding:34px 6px 6px; border:0; color:var(--ink-soft); }
+  .v-steps button::before { content:""; position:absolute; left:0; right:0; top:14px; height:2px; background:var(--rule-strong); }
+  .v-steps button:first-child::before { left:50%; } .v-steps button:last-child::before { right:50%; }
+  .v-steps button::after { content:attr(data-n); position:absolute; left:50%; top:3px; width:24px; margin-left:-12px; border:1.5px solid var(--rule-strong); border-radius:6px; background:var(--surface); font:600 12px/21px var(--sans); }
+  .v-steps button[aria-current] { color:var(--ink); font-weight:600; }
+  .v-steps button[aria-current]::after { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+
+  .v-matrix { display:grid; grid-template-columns:68px repeat(3,minmax(0,1fr)); gap:6px; font:13px/1.35 var(--sans); }
+  .v-matrix > .ax { align-self:center; color:var(--ink-soft); }
+  .v-matrix > .cell { display:flex; flex-wrap:wrap; gap:6px; align-content:center; justify-content:center; min-height:72px; padding:8px; border-radius:8px; background:var(--bg); }
+  .visual .v-matrix button { padding:6px 9px; background:var(--surface); }
+  .visual .v-matrix button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+
+  .v-bar .track b { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border:2px solid var(--ink-soft); border-radius:3px; background:var(--page); transition:left 160ms; }
+  .v-bar .track b.to { border-color:var(--accent); background:var(--accent); }
+  .v-bar.change .track { background:none; border-bottom:1px solid var(--rule); height:18px; }
+  .v-bar.change .track i { inset:7px auto auto 0; height:4px; background:color-mix(in srgb, var(--ink) 35%, transparent); }
+  .v-bar.change .val { white-space:nowrap; }
+
+  .v-split { display:flex; gap:3px; height:52px; margin:0 0 12px; }
+  .visual .v-split button { min-width:4px; padding:0; border:0; border-radius:4px; background:var(--c); }
+  .visual .v-split button[aria-pressed="true"], .v-legend button[aria-pressed="true"] i { background:var(--accent); }
+  .v-legend { display:flex; flex-wrap:wrap; gap:6px; }
+  .visual .v-legend button { padding:6px 10px; border-color:var(--rule); }
+  .visual .v-legend button[aria-pressed="true"] { border-color:var(--accent); }
+  .v-legend i { display:inline-block; min-width:12px; height:12px; margin-right:7px; border-radius:3px; background:var(--c); vertical-align:-1px; }
+
+  .v-heat { display:grid; gap:4px; font:13px/1.35 var(--sans); }
+  .v-heat > span { align-self:center; color:var(--ink-soft); text-align:center; font-size:12px; } .v-heat > span.row { text-align:left; }
+  .visual .v-heat button { min-width:0; padding:11px 0; border:2px solid transparent; border-radius:6px; background:color-mix(in srgb, var(--accent) var(--v), var(--well)); font-variant-numeric:tabular-nums; }
+  .visual .v-heat button[aria-pressed="true"] { border-color:var(--ink); }
+
+  .v-scatter { position:relative; height:300px; margin:0 0 6px 24px; border-left:2px solid var(--rule-strong); border-bottom:2px solid var(--rule-strong); background:linear-gradient(var(--rule), var(--rule)) 50% 0/1px 100% no-repeat, linear-gradient(var(--rule), var(--rule)) 0 50%/100% 1px no-repeat; }
+  .visual .v-scatter button { position:absolute; width:28px; height:28px; margin:0 0 -14px -14px; padding:0; border-radius:6px; background:var(--surface); }
+  .visual .v-scatter button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .v-axes { display:flex; justify-content:space-between; margin:0 0 10px 24px; font-size:13px; color:var(--ink-soft); }
+
+  .v-seq { display:grid; gap:4px; }
+  .visual .v-seq > * { display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); width:100%; padding:6px 0; border:0; border-radius:6px; background:linear-gradient(var(--rule), var(--rule)) 0 0/0 0 no-repeat; }
+  .v-seq .who { font:600 13px/1.35 var(--sans); text-align:center; border-bottom:2px solid var(--rule-strong); border-radius:0; }
+  .v-seq button { opacity:.45; } .v-seq button[aria-current] { opacity:1; background:var(--well); }
+  .v-seq .msg { position:relative; padding-bottom:9px; text-align:center; }
+  .v-seq .msg i { position:absolute; bottom:2px; left:var(--in); right:var(--in); height:2px; background:var(--ink-soft); }
+  .v-seq .msg i::after { content:""; position:absolute; top:-4px; right:-1px; border-left:8px solid var(--ink-soft); border-top:5px solid transparent; border-bottom:5px solid transparent; }
+  .v-seq .msg.back i::after { right:auto; left:-1px; border-left:0; border-right:8px solid var(--ink-soft); }
+  .v-seq button[aria-current] .msg i { background:var(--accent); } .v-seq button[aria-current] .msg i::after { border-left-color:var(--accent); border-right-color:var(--accent); }
+
+  .v-lines { position:relative; height:260px; margin:0 0 4px; border-bottom:2px solid var(--rule-strong); }
+  .v-lines svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .v-lines path { fill:none; stroke:var(--c); stroke-width:2.5; vector-effect:non-scaling-stroke; } .v-lines path.dash { stroke-dasharray:6 5; }
+  .visual .v-lines button { position:absolute; top:0; bottom:0; width:32px; margin-left:-16px; padding:0; border:0; background:linear-gradient(var(--rule), var(--rule)) 50% 0/1px 100% no-repeat; }
+  .visual .v-lines button[aria-pressed="true"] { background:linear-gradient(var(--accent), var(--accent)) 50% 0/2px 100% no-repeat; }
+  .visual[data-visual="lines"] .chip[aria-pressed="true"] { background:transparent; border-color:var(--rule-strong); color:var(--ink); }
+  .visual[data-visual="lines"] .chip[aria-pressed="false"] { opacity:.5; text-decoration:line-through; }
+  .v-ticks { position:relative; height:20px; font-size:12px; color:var(--ink-soft); } .v-ticks span { position:absolute; transform:translateX(-50%); white-space:nowrap; } .v-ticks span:first-child { transform:none; } .v-ticks span:last-child { transform:translateX(-100%); }
+
+  .v-flow path { fill:none; stroke:color-mix(in srgb, var(--ink) 22%, var(--page)); cursor:pointer; } .v-flow path.on { stroke:color-mix(in srgb, var(--accent) 60%, var(--page)); }
+  .v-flow rect { fill:var(--ink-soft); }
+
+  .v-tree { display:flex; gap:4px; height:240px; } .v-tree > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .visual .v-tree button { min-height:0; padding:4px 6px; border:0; border-radius:4px; background:color-mix(in srgb, var(--ink) var(--v), var(--page)); overflow-wrap:anywhere; overflow:hidden; }
+  .visual .v-tree button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); }
+
+  .visual .v-funnel button { display:block; width:100%; padding:3px 0; border:0; } .v-funnel i { display:block; height:34px; margin:4px auto 0; border-radius:4px; background:color-mix(in srgb, var(--ink) 40%, var(--page)); transition:width 160ms; }
+  .v-funnel button[aria-pressed="true"] i { background:var(--accent); }
+
+  .v-radar .grid { fill:none; stroke:var(--rule); stroke-width:1.5; } .v-radar .shape { fill:color-mix(in srgb, var(--ink) 8%, transparent); stroke:var(--ink-faint); stroke-width:2; } .v-radar .shape.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3; }
+
+  .v-bar.target .track i { background:var(--c); } .v-bar.target .track u { position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1px; background:var(--ink); }
+  .v-bar.target .val { white-space:nowrap; font-weight:600; color:var(--c); }
+
+  .st { --c:var(--ink-faint); --s:var(--well); } .st.pass { --c:var(--ok); --s:var(--ok-soft); } .st.fail { --c:var(--danger); --s:var(--danger-soft); } .st.unstable { --c:var(--warn); --s:var(--warn-soft); } .st.running { --c:var(--accent); --s:var(--accent-soft); }
+
+  .v-pipe { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:28px; align-items:start; }
+  .v-pipe > div { position:relative; display:grid; gap:8px; }
+  .v-pipe > div:not(:last-child)::after { content:""; position:absolute; left:calc(100% + 4px); top:24px; width:20px; height:2px; background:var(--rule-strong); }
+  .visual .v-pipe button { min-height:50px; padding:8px 10px; text-align:left; border:1.5px solid var(--c); border-left-width:6px; background:var(--s); }
+  .visual .v-pipe button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:2px; }
+  .v-pipe small { display:block; margin-top:2px; font-size:12px; color:var(--ink-soft); }
+
+  .v-builds { display:flex; align-items:flex-end; gap:4px; height:200px; }
+  .visual .v-builds button { flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; height:100%; padding:2px 0; border:0; border-radius:6px; font-size:11.5px; }
+  .v-builds i { display:block; margin:4px 10% 0; border:1.5px solid var(--c); border-top-width:6px; border-radius:4px 4px 0 0; background:var(--s); }
+  .v-builds button[aria-pressed="true"] { background:var(--well); } .visual .v-builds button.off { opacity:.2; }
+
+  .v-grid { display:grid; grid-template-columns:var(--w) repeat(var(--n), minmax(0,1fr)); gap:4px; font:13px/1.35 var(--sans); } .v-grid > div { display:contents; }
+  .v-grid span { align-self:center; min-width:0; overflow-wrap:anywhere; } .v-grid .hd { overflow-wrap:normal; font-size:12px; text-align:center; color:var(--ink-soft); }
+  .visual .v-grid button { min-width:0; padding:9px 0; border:1.5px solid transparent; border-radius:6px; background:var(--s); overflow-wrap:anywhere; }
+  .visual .v-grid button[aria-pressed="true"] { border-color:var(--ink); }
+
+  .v-pyramid i { display:block; height:44px; margin:4px auto 0; border-radius:4px; background:color-mix(in srgb, var(--ink) 40%, var(--page)); transition:width 160ms; }
+  .visual .v-pyramid button { display:block; width:100%; padding:3px 0; border:0; } .v-pyramid button[aria-pressed="true"] i { background:var(--accent); }
+
+  .v-git .edge { fill:none; stroke:var(--ink-faint); stroke-width:2; } .v-git .edge.on { stroke:var(--accent); stroke-width:3; } .v-git .off { opacity:.2; }
+  .v-git g { cursor:pointer; } .v-git circle { fill:var(--surface); stroke:var(--ink-soft); stroke-width:2.5; } .v-git g.on circle { stroke:var(--accent); } .v-git g[aria-pressed="true"] circle { fill:var(--accent); stroke:var(--accent); }
+
+  .v-time { position:relative; height:46px; margin:0 14px; }
+  .v-time::before { content:""; position:absolute; left:0; right:0; top:22px; height:2px; background:var(--rule-strong); }
+  .v-time > i { position:absolute; left:0; top:21px; height:4px; background:var(--accent); }
+  .visual .v-time button { position:absolute; top:12px; width:22px; height:22px; margin-left:-11px; padding:0; border:2px solid var(--c); border-radius:5px; background:var(--surface); }
+  .visual .v-time button.past { background:var(--c); }
+  .visual .v-time button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:2px; }
+  .visual .v-time + .slider { margin-top:4px; }
+
+  @media (max-width:720px) {
+    .visual-pair { grid-template-columns:minmax(0,1fr); }
+    .visual .slider { grid-template-columns:108px minmax(0,1fr) 44px; }
+    .v-grid { grid-template-columns:88px repeat(var(--n), minmax(0,1fr)); }
+    .v-pipe { grid-auto-flow:row; gap:16px; } .v-pipe > div:not(:last-child)::after { left:24px; top:calc(100% + 2px); width:2px; height:12px; }
+    .v-graph { grid-auto-flow:row; gap:14px; padding-bottom:0; } .v-graph + svg { display:none; }
+    .v-steps button .t { display:none; }
+    .visual .v-bar { grid-template-columns:minmax(0,1fr) 56px; } .v-bar .track { grid-column:1 / -1; grid-row:2; }
+  }
+</style>
+
+<script>
+(() => {
+  // Helpers: keep these with any part.
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k === 'style' ? e.style.cssText = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...kids); return e; };
+  const num = s => parseFloat(String(s).replace(/[^\d.-]/g, '')) || 0;
+  const list = s => s.split(',').map(x => x.trim()).filter(Boolean);
+  const press = (all, on) => all.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+  const read = fig => ({ heads: [...fig.querySelectorAll('thead th')].map(c => c.textContent.trim()), rows: [...fig.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.textContent.trim())) });
+  const frame = fig => {
+    const ctl = el('div', { class: 'chips' }), stage = el('div', { class: 'stage' }), out = el('p', { class: 'readout', 'aria-live': 'polite' });
+    fig.querySelector('figcaption').after(ctl, stage, out);
+    return { ctl, stage, say: t => { out.textContent = t; } };
+  };
+  const choose = (ctl, labels, pick) => {
+    const bs = labels.map((l, i) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(!i), onclick: () => { press(bs, bs[i]); pick(i); } }, l));
+    ctl.append(...bs);
+  };
+  const slider = (label, attrs, show, change) => {
+    const out = el('output', {}, show(attrs.value)), input = el('input', { type: 'range', 'aria-label': label, ...attrs, oninput: () => { out.textContent = show(input.value); change(+input.value); } });
+    return el('div', { class: 'slider' }, el('span', {}, label), input, out);
+  };
+  const isWide = stage => (stage.clientWidth || document.documentElement.clientWidth) >= 560;   // the width is 0 inside a tab that isn't open yet
+  const SERIES = ['var(--accent)', 'color-mix(in srgb, var(--ink) 55%, var(--page))', 'color-mix(in srgb, var(--ink) 25%, var(--page))', 'var(--warn)'];
+
+  // Prev/next buttons, arrow keys and direct selection over a list of marks.
+  const walk = (fig, ctl, marks, show) => {
+    let at = 0;
+    const prev = el('button', { class: 'small', type: 'button', onclick: () => go(at - 1) }, 'Previous step'), next = el('button', { class: 'small', type: 'button', onclick: () => go(at + 1) }, 'Next step');
+    const go = i => { at = Math.max(0, Math.min(marks.length - 1, i)); marks.forEach((m, k) => k === at ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current')); prev.disabled = !at; next.disabled = at === marks.length - 1; show(at); };
+    marks.forEach((m, i) => m.addEventListener('click', () => go(i)));
+    fig.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); go(at + d); if (marks.includes(document.activeElement)) marks[at].focus(); } });
+    ctl.append(prev, next); go(0);
+  };
+  const shade = (i, n) => `color-mix(in srgb, var(--ink) ${Math.round(65 - 50 * i / Math.max(1, n - 1))}%, var(--page))`;
+
+  const draw = (tag, attrs = {}, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...kids); return e; };
+
+  // Jenkins, JUnit and similar tools use other words for the same results. An empty cell means none.
+  const ALIAS = { success: 'pass', successful: 'pass', passed: 'pass', ok: 'pass', failure: 'fail', failed: 'fail', error: 'fail', skip: 'skipped', 'not built': 'skipped', not_built: 'skipped', abort: 'aborted', 'in progress': 'running', '': 'none', '-': 'none' };
+  const status = s => { const v = String(s ?? '').trim().toLowerCase(); return ALIAS[v] ?? v; }, BAD = ['fail', 'unstable', 'aborted'], word = s => s[0].toUpperCase() + s.slice(1);
+  const statusKey = used => el('div', { class: 'key' }, ...[...new Set(used)].map(s => el('span', { class: 'st ' + s }, word(s))));
+  // Rows of status or version cells with a row filter; shared by runs, trace and environments.
+  const cellGrid = (stage, heads, rows, cell, show, width) => {
+    const cells = rows.map((r, i) => r.slice(1).map((v, k) => cell(r, v, () => { press(cells.flat(), cells[i][k]); show(i, k); }, heads[k + 1])));
+    const lines = rows.map((r, i) => el('div', {}, el('span', {}, r[0]), ...cells[i]));
+    stage.append(el('div', { class: 'v-grid', style: `--w:${width};--n:${heads.length - 1}` }, el('div', {}, el('span'), ...heads.slice(1).map(h => el('span', { class: 'hd' }, h))), ...lines));
+    return { cells, filter: keep => { lines.forEach((l, i) => { l.hidden = !keep(rows[i]); }); return lines.filter(l => !l.hidden).length; } };
+  };
+
+  const parts = {
+    pipeline(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || 'min', cols = [...new Set(rows.map(r => r[1]))].sort((a, b) => num(a) - num(b)), ran = r => status(r[3]) !== 'skipped', top = Math.max(...rows.map(r => num(r[2]))) || 1;
+      const slowest = cols.map(c => rows.filter(r => r[1] === c && ran(r)).sort((a, b) => num(b[2]) - num(a[2]))[0]).filter(Boolean), total = slowest.reduce((a, r) => a + num(r[2]), 0) || 1;
+      const boxes = rows.map((r, i) => el('button', { type: 'button', class: 'st ' + status(r[3]), onclick: () => show(i) }, r[0], el('small', {}, ran(r) ? `${word(status(r[3]))}, ${r[2]} ${unit}` : 'Skipped')));
+      const show = i => { press(boxes, boxes[i]); const r = rows[i]; say(ran(r) ? `${r[0]}: ${status(r[3])} after ${r[2]} ${unit}. ${r[4] || ''} ${slowest.includes(r) ? `On the critical path, ${Math.round(100 * num(r[2]) / total)}% of ${total} ${unit}.` : 'Not on the critical path.'}` : `${r[0]}: skipped. ${r[4] || ''}`); };
+      choose(ctl, ['Same size', 'Size by time', 'Problems only'], k => { boxes.forEach((b, i) => { b.style.height = k === 1 ? Math.max(50, 180 * num(rows[i][2]) / top) + 'px' : ''; b.hidden = k === 2 && !BAD.includes(status(rows[i][3])); }); say(k === 2 ? `${boxes.filter(b => !b.hidden).length} of ${rows.length} stages had a problem.` : `The critical path takes ${total} ${unit}: ${slowest.map(r => r[0]).join(', ')}.`); });
+      stage.append(el('div', { class: 'v-pipe' }, ...cols.map(c => el('div', {}, ...boxes.filter((_, i) => rows[i][1] === c))))); show(rows.indexOf([...slowest].sort((a, b) => num(b[2]) - num(a[2]))[0]));
+    },
+
+    builds(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || 'min', top = Math.max(...rows.map(r => num(r[2]))) || 1, bad = r => BAD.includes(status(r[1]));
+      const bars = rows.map((r, i) => el('button', { type: 'button', class: 'st ' + status(r[1]), 'aria-label': `${r[0]}: ${r[1]}`, onclick: () => show(i) }, el('span', {}, r[2]), el('i', { style: `height:${76 * num(r[2]) / top}%` }), el('span', {}, r[0])));
+      const show = i => { press(bars, bars[i]); const r = rows[i], d = i ? num(r[2]) - num(rows[i - 1][2]) : 0; say(`${r[0]}: ${status(r[1])} in ${r[2]} ${unit}${i ? `, ${Math.abs(d)} ${unit} ${d < 0 ? 'faster' : 'slower'} than the build before` : ''}. ${r[3] || ''}`); };
+      choose(ctl, ['All builds', 'Highlight problems'], k => { bars.forEach((b, i) => b.classList.toggle('off', !!k && !bad(rows[i]))); say(`${rows.filter(bad).length} of ${rows.length} builds had a problem. ${rows.filter(r => status(r[1]) === 'pass').length} passed.`); });
+      stage.append(statusKey(rows.map(r => status(r[1]))), el('div', { class: 'v-builds' }, ...bars)); show(rows.length - 1);
+    },
+
+    runs(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), done = r => r.slice(1).map(status).filter(s => s === 'pass' || s === 'fail');
+      // Broken: failed in its latest run and never passed after its first failure. Flaky: failed, then passed again.
+      const kind = r => { const d = done(r), f = d.indexOf('fail'); return f < 0 ? 'stable' : d.slice(f).includes('pass') ? 'flaky' : 'broken'; };
+      const { filter } = cellGrid(stage, heads, rows, (r, v, go, h) => el('button', { type: 'button', 'data-mark': '', class: 'st ' + status(v), 'aria-label': `${r[0]}, ${h}: ${v}`, onclick: go }, status(v)[0].toUpperCase()), (i, k) => { const r = rows[i], d = done(r); say(`${r[0]} in ${heads[k + 1]}: ${status(r[k + 1])}. It failed ${d.filter(s => s === 'fail').length} of ${d.length} runs and looks ${kind(r)}.`); }, '180px');
+      const count = k => rows.filter(r => kind(r) === k).length;
+      stage.prepend(statusKey(rows.flatMap(r => r.slice(1).map(status))));
+      choose(ctl, ['All tests', 'Flaky only', 'Broken only'], k => say(`Showing ${filter(r => !k || kind(r) === ['', 'flaky', 'broken'][k])} of ${rows.length} tests.`));
+      say(`${count('flaky')} flaky, ${count('broken')} broken, ${count('stable')} stable. Select a result for details.`);
+    },
+
+    pyramid(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig); let col = 1, at = 0;
+      const sum = c => rows.reduce((a, r) => a + num(r[c]), 0) || 1, share = (r, c) => Math.round(100 * num(r[c]) / sum(c));
+      const bars = rows.map((r, i) => el('button', { type: 'button', onclick: () => show(i) }, el('span'), el('i')));
+      const show = i => { at = i; press(bars, bars[i]); const r = rows[i]; say(`${r[0]}: ${share(r, 1)}% of the tests and ${share(r, 2)}% of the time. ${r[3] || ''}`); };
+      const paint = () => { const top = Math.max(...rows.map(r => num(r[col]))) || 1; bars.forEach((b, i) => { b.firstChild.textContent = `${rows[i][0]}: ${rows[i][col]} ${col === 1 ? 'tests' : 'min'}`; b.lastChild.style.width = Math.max(1, 100 * num(rows[i][col]) / top) + '%'; }); show(at); };
+      choose(ctl, ['Width by number of tests', 'Width by time'], k => { col = k + 1; paint(); });
+      stage.append(el('div', { class: 'v-pyramid' }, ...bars)); paint();
+    },
+
+    trace(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), covered = r => r.slice(1).some(v => status(v) === 'pass'), failing = r => r.slice(1).some(v => status(v) === 'fail');
+      const { filter } = cellGrid(stage, heads, rows, (r, v, go, h) => el('button', { type: 'button', 'data-mark': '', class: 'st ' + status(v), 'aria-label': `${r[0]}, ${h}: ${v}`, onclick: go }, word(status(v))), (i, k) => { const r = rows[i], n = r.slice(1).filter(v => status(v) !== 'none').length; say(`${r[0]}, ${heads[k + 1].toLowerCase()}: ${status(r[k + 1]) === 'none' ? 'no test' : status(r[k + 1])}. Tested in ${n} of ${heads.length - 1} ways${covered(r) ? '' : ', none of them passing'}.`); }, '180px');
+      choose(ctl, ['All requirements', 'No passing test', 'Any failing test'], k => say(`Showing ${filter([() => true, r => !covered(r), failing][k])} of ${rows.length} requirements.`));
+      say(`${rows.filter(covered).length} of ${rows.length} requirements have a passing test.`);
+    },
+
+    environments(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), behind = (r, k) => new Set(r.slice(1, k + 2)).size - 1, drift = r => new Set(r.slice(1)).size > 1;
+      const { filter } = cellGrid(stage, heads, rows, (r, v, go, h) => { const n = behind(r, heads.indexOf(h) - 1); return el('button', { type: 'button', 'data-mark': '', class: 'st ' + (['pass', 'unstable'][n] || 'fail'), 'aria-label': `${r[0]}, ${h}: ${v}`, onclick: go }, v); }, (i, k) => { const r = rows[i], n = behind(r, k); say(`${r[0]} in ${heads[k + 1].toLowerCase()}: ${r[k + 1]}. ${n ? `${n} version${n > 1 ? 's' : ''} behind ${heads[1].toLowerCase()}, which has ${r[1]}.` : 'Up to date.'}`); }, '140px');
+      stage.prepend(el('div', { class: 'key' }, ...[['pass', 'Up to date'], ['unstable', 'One version behind'], ['fail', 'Two or more behind']].map(([c, t]) => el('span', { class: 'st ' + c }, t))));
+      choose(ctl, ['All services', 'Only where versions differ'], k => say(`Showing ${filter(r => !k || drift(r))} of ${rows.length} services.`));
+      say(`${rows.filter(drift).length} of ${rows.length} services run different versions. Select a version for details.`);
+    },
+
+    branches(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), lanes = [...new Set(rows.map(r => r[1]))], ids = rows.map(r => r[0]), wide = isWide(stage);
+      const X = i => wide ? 110 + i * 810 / Math.max(1, rows.length - 1) : 20 + 32 * lanes.indexOf(rows[i][1]), Y = i => wide ? 30 + 54 * lanes.indexOf(rows[i][1]) : 20 + 42 * i;
+      const svg = draw('svg', { class: 'draw v-git', viewBox: wide ? `0 0 960 ${54 * lanes.length + 24}` : `0 0 360 ${42 * rows.length}`, role: 'img' }, draw('title', {}, fig.querySelector('figcaption').textContent));
+      const edges = rows.flatMap((r, i) => list(r[2] || '').filter(q => ids.includes(q)).map(q => { const j = ids.indexOf(q), m = (X(i) + X(j)) / 2, v = (Y(i) + Y(j)) / 2; return { from: q, to: r[0], e: draw('path', { class: 'edge', d: wide ? `M${X(j)} ${Y(j)}C${m} ${Y(j)} ${m} ${Y(i)} ${X(i)} ${Y(i)}` : `M${X(j)} ${Y(j)}C${X(j)} ${v} ${X(i)} ${v} ${X(i)} ${Y(i)}` }) }; }));
+      const dots = rows.map((r, i) => draw('g', { tabindex: 0, role: 'button', 'aria-pressed': 'false', 'aria-label': `${r[0]} on ${r[1]}`, onclick: () => show(i), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(i); } } }, draw('circle', { cx: X(i), cy: Y(i), r: 9 }), draw('text', wide ? { x: X(i), y: Y(i) + 25, 'text-anchor': 'middle' } : { x: 32 * lanes.length + 16, y: Y(i) + 4 }, wide ? r[0] : `${r[0]} (${r[1]})`)));
+      svg.append(...edges.map(x => x.e), ...dots, ...(wide ? lanes.map((l, k) => draw('text', { x: 0, y: 34 + 54 * k }, l)) : []));
+      const history = n => { const seen = new Set(), walkUp = c => { if (seen.has(c)) return; seen.add(c); edges.filter(x => x.to === c).forEach(x => walkUp(x.from)); }; walkUp(n); return seen; };
+      const mark = (keep, i) => { dots.forEach((d, k) => { d.setAttribute('class', keep.has(ids[k]) ? 'on' : 'off'); d.setAttribute('aria-pressed', String(k === i)); }); edges.forEach(x => x.e.setAttribute('class', keep.has(x.from) && keep.has(x.to) ? 'edge on' : 'edge off')); };
+      const show = i => { const h = history(ids[i]), r = rows[i]; mark(h, i); say(`${r[0]} on ${r[1]}: ${r[3] || ''} It contains ${h.size} of ${rows.length} commits.`); };
+      ctl.append(...lanes.map(l => el('button', { class: 'chip', type: 'button', onclick: () => { const i = rows.map(r => r[1]).lastIndexOf(l), h = history(ids[i]), missing = ids.filter(x => !h.has(x)); mark(h, i); say(`${l} contains ${h.size} of ${rows.length} commits. ${missing.length ? `Missing: ${missing.join(', ')}.` : 'Nothing is missing.'}`); } }, `What is in ${l}`)));
+      stage.append(svg); show(rows.length - 1);
+    },
+
+    lines(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', names = heads.slice(1), on = names.map(() => true);
+      const xs = rows.map(r => num(r[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), px = v => 100 * (v - x0) / (x1 - x0 || 1);
+      const paths = names.map((_, k) => draw('path', { style: `--c:${SERIES[k % 4]}`, class: k > 1 ? 'dash' : '' }));
+      const marks = rows.map((r, i) => el('button', { type: 'button', 'aria-label': `${heads[0]} ${r[0]}`, style: `left:${px(xs[i])}%`, onclick: () => show(i) }));
+      let at = rows.length - 1, used = -99;
+      const tick = i => { const x = px(xs[i]), ok = i === rows.length - 1 || (x - used >= 12 && 100 - x >= 12); if (ok) used = x; return ok; };   // skip labels that would collide
+      const show = i => { at = i; press(marks, marks[i]); say(`${heads[0]} ${rows[i][0]}: ${names.filter((_, k) => on[k]).map(n => `${n} ${rows[i][heads.indexOf(n)]}`).join(', ')} ${unit}.`); };
+      const paint = () => { const top = Math.max(...rows.flatMap(r => names.map((_, k) => on[k] ? num(r[k + 1]) : 0))) || 1; paths.forEach((p, k) => { p.setAttribute('d', on[k] ? 'M' + rows.map((r, i) => `${px(xs[i])} ${100 - 96 * num(r[k + 1]) / top}`).join('L') : ''); }); axis.textContent = `Top of the chart: ${top} ${unit}`; show(at); };
+      const axis = el('p', { class: 'meta' });
+      ctl.append(...names.map((n, k) => { const b = el('button', { class: 'chip dot', type: 'button', style: `--c:${SERIES[k % 4]}`, 'aria-pressed': 'true', onclick: () => { if (on[k] && on.filter(Boolean).length === 1) return say('At least one line stays visible.'); on[k] = !on[k]; b.setAttribute('aria-pressed', String(on[k])); paint(); } }, n); return b; }));
+      stage.append(axis, el('div', { class: 'v-lines' }, draw('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, ...paths), ...marks), el('div', { class: 'v-ticks' }, ...rows.filter((_, i) => tick(i)).map(r => el('span', { style: `left:${px(num(r[0]))}%` }, r[0]))), el('p', { class: 'meta', style: 'text-align:center;margin:0' }, heads[0]));
+      paint();
+    },
+
+    flow(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', names = [...new Set(rows.flatMap(r => [r[0], r[1]]))];
+      const depth = (n, seen = []) => Math.max(0, ...rows.filter(r => r[1] === n && !seen.includes(r[0])).map(r => 1 + depth(r[0], [...seen, n]))), cols = Math.max(...names.map(n => depth(n))) + 1;
+      const amount = (n, side) => rows.filter(r => r[side] === n).reduce((a, r) => a + num(r[2]), 0), size = n => Math.max(amount(n, 0), amount(n, 1));
+      const tallest = Math.max(...Array.from({ length: cols }, (_, c) => names.filter(n => depth(n) === c).reduce((a, n) => a + size(n), 0))) || 1;
+      const wide = isWide(stage), W = wide ? 960 : 360, k = 200 / tallest, box = {}, svg = draw('svg', { class: 'draw v-flow', role: 'img' }, draw('title', {}, fig.querySelector('figcaption').textContent));
+      for (let c = 0; c < cols; c++) { let y = 28; for (const n of names.filter(x => depth(x) === c)) { box[n] = { x: c * (W - 12) / Math.max(1, cols - 1), y, out: y, in: y, last: c === cols - 1 }; y += size(n) * k + 34; } }
+      svg.setAttribute('viewBox', `0 0 ${W} ${Math.ceil(Math.max(...names.map(n => box[n].y + size(n) * k)) + 12)}`);
+      const links = rows.map((r, i) => { const a = box[r[0]], b = box[r[1]], w = num(r[2]) * k, y1 = a.out + w / 2, y2 = b.in + w / 2, m = (a.x + b.x) / 2; a.out += w; b.in += w; return draw('path', { tabindex: 0, role: 'button', 'aria-label': `${r[0]} to ${r[1]}`, d: `M${a.x + 12} ${y1}C${m} ${y1} ${m} ${y2} ${b.x} ${y2}`, 'stroke-width': Math.max(2, w), onclick: () => show(i), onfocus: () => show(i) }); });
+      svg.append(...links, ...names.flatMap(n => { const b = box[n]; return [draw('rect', { x: b.x, y: b.y, width: 12, height: Math.max(2, size(n) * k), rx: 3 }), draw('text', { x: b.last ? b.x + 11 : b.x + 1, y: b.y - 7, 'text-anchor': b.last ? 'end' : 'start' }, `${n} ${size(n)}`)]; }));
+      const show = i => { links.forEach((l, j) => l.setAttribute('class', j === i ? 'on' : '')); const r = rows[i]; say(`${r[0]} to ${r[1]}: ${r[2]} ${unit}, ${Math.round(100 * num(r[2]) / size(r[0]))}% of ${r[0]}. ${r[3] || ''}`); };
+      const all = names.filter(n => amount(n, 0));
+      ctl.append(...all.map(n => el('button', { class: 'chip', type: 'button', onclick: () => { links.forEach((l, j) => l.setAttribute('class', rows[j][0] === n ? 'on' : '')); say(`${n} sends ${rows.filter(r => r[0] === n).map(r => `${r[2]} to ${r[1]}`).join(', ')} ${unit}.`); } }, `Trace ${n}`)));
+      stage.append(svg); show(0);
+    },
+
+    treemap(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', groups = [...new Set(rows.map(r => r[1]))], total = rows.reduce((a, r) => a + num(r[2]), 0) || 1;
+      const cells = rows.map((r, i) => el('button', { type: 'button', 'aria-label': r[0], style: `flex:${num(r[2])} 1 0;--v:${12 + 10 * (groups.indexOf(r[1]) % 3)}%`, onclick: () => show(i) }, num(r[2]) / total >= .08 ? r[0] : ''));
+      const show = i => { press(cells, cells[i]); const r = rows[i]; say(`${r[0]} (${r[1]}): ${r[2]} ${unit}, ${Math.round(100 * num(r[2]) / total)}% of everything. ${r[3] || ''}`); };
+      const boxes = groups.map(g => el('div', { style: `flex:${rows.filter(r => r[1] === g).reduce((a, r) => a + num(r[2]), 0)} 1 0` }, ...cells.filter((_, i) => rows[i][1] === g)));
+      choose(ctl, ['Show all', ...groups.map(g => `Only ${g}`)], k => { boxes.forEach((b, i) => { b.hidden = !!k && i !== k - 1; }); const shown = rows.filter(r => !k || r[1] === groups[k - 1]), sum = shown.reduce((a, r) => a + num(r[2]), 0); say(`${k ? groups[k - 1] : 'Everything'}: ${sum} ${unit} in ${shown.length} parts, ${Math.round(100 * sum / total)}% of the total.`); });
+      stage.append(el('div', { class: 'v-tree' }, ...boxes)); show(0);
+    },
+
+    funnel(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || ''; let prev = false, at = 0;
+      const base = i => num(rows[prev ? Math.max(0, i - 1) : 0][1]) || 1, share = i => Math.round(100 * num(rows[i][1]) / base(i));
+      const bars = rows.map((r, i) => el('button', { type: 'button', onclick: () => show(i) }, el('span', {}), el('i')));
+      const show = i => { at = i; press(bars, bars[i]); const lost = i ? num(rows[i - 1][1]) - num(rows[i][1]) : 0; say(`${rows[i][0]}: ${rows[i][1]} ${unit}, ${share(i)}% of ${prev ? 'the previous stage' : 'the start'}. ${i ? `${lost} left before this stage. ` : ''}${rows[i][2] || ''}`); };
+      const paint = () => { bars.forEach((b, i) => { b.firstChild.textContent = `${rows[i][0]} ${share(i)}%`; b.lastChild.style.width = Math.min(100, share(i)) + '%'; }); show(at); };
+      choose(ctl, ['Share of the start', 'Share of the previous stage'], k => { prev = !!k; paint(); });
+      stage.append(el('div', { class: 'v-funnel' }, ...bars)); at = rows.map((_, i) => i).slice(1).sort((a, b) => num(rows[a][1]) / num(rows[a - 1][1]) - num(rows[b][1]) / num(rows[b - 1][1]))[0] || 0; paint();
+    },
+
+    radar(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), options = heads.slice(1), at = (i, v) => { const a = 2 * Math.PI * i / rows.length - Math.PI / 2; return [180 + 24 * v * Math.cos(a), 150 + 24 * v * Math.sin(a)]; };
+      const ring = f => 'M' + rows.map((r, i) => at(i, f(r)).map(n => n.toFixed(1)).join(' ')).join('L') + 'Z';
+      const shapes = options.map((_, k) => draw('path', { class: 'shape', d: ring(r => num(r[k + 1])) }));
+      const svg = draw('svg', { class: 'draw v-radar', viewBox: '0 0 360 300', role: 'img', style: 'max-width:460px;margin:auto' }, draw('title', {}, fig.querySelector('figcaption').textContent), ...[1, 3, 5].map(v => draw('path', { class: 'grid', d: ring(() => v) })), ...shapes,
+        ...rows.map((r, i) => { const [x, y] = at(i, 5.5); return draw('text', { x, y: y + 4, 'text-anchor': Math.abs(x - 180) < 12 ? 'middle' : x > 180 ? 'start' : 'end' }, r[0]); }));
+      stage.append(svg);
+      const pick = k => { shapes.forEach((s, j) => s.setAttribute('class', j === k ? 'shape on' : 'shape')); svg.append(shapes[k]); const by = [...rows].sort((a, b) => num(b[k + 1]) - num(a[k + 1])); say(`${options[k]}: strongest on ${by[0][0].toLowerCase()} (${by[0][k + 1]} of 5), weakest on ${by.at(-1)[0].toLowerCase()} (${by.at(-1)[k + 1]} of 5).`); };
+      choose(ctl, options.map(o => `Highlight ${o}`), pick); pick(0);
+    },
+
+    target(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', top = Math.max(...rows.flatMap(r => [num(r[1]), num(r[2])])) || 1; let slack = 0, at = null;
+      const bars = rows.map((r, i) => el('button', { type: 'button', class: 'v-bar target', onclick: () => { at = i; paint(); } }, el('span', {}, r[0]), el('span', { class: 'track' }, el('i', { style: `width:${100 * num(r[1]) / top}%` }), el('u', { style: `left:${100 * num(r[2]) / top}%` })), el('span', { class: 'val' })));
+      const met = r => num(r[1]) >= num(r[2]) * (1 - slack / 100);
+      const paint = () => {
+        rows.forEach((r, i) => { bars[i].style.setProperty('--c', met(r) ? 'var(--ok)' : 'var(--danger)'); bars[i].lastChild.textContent = met(r) ? 'Met' : 'Missed'; });
+        press(bars, bars[at]); const n = rows.filter(met).length, r = rows[at];
+        say(`${r ? `${r[0]}: ${r[1]} against a target of ${r[2]} ${unit}. ${r[3] || ''} ` : ''}${n} of ${rows.length} targets met${slack ? ` with ${slack}% tolerance` : ''}.`);
+      };
+      ctl.remove(); stage.append(slider('Allowed shortfall', { min: 0, max: 20, step: 1, value: 0 }, v => v + '%', v => { slack = v; paint(); }), ...bars); paint();
+    },
+
+    trend(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), names = heads.slice(1), unit = fig.dataset.unit || '';
+      const sum = r => r.slice(1).reduce((a, v) => a + num(v), 0), top = Math.max(...rows.map(sum)) || 1;
+      let share = false;
+      const cols = rows.map((r, i) => el('button', { type: 'button', 'aria-label': `${r[0]}: ${names.map((n, k) => `${n} ${r[k + 1]}`).join(', ')}`, onclick: () => show(i), onmouseenter: () => show(i), onfocus: () => show(i) },
+        el('span', { class: 'stack' }, ...names.map((_, k) => el('i', { style: `--c:${SERIES[k % 4]}` }))), el('span', { class: 'x' }, r[0])));
+      const show = i => { press(cols, cols[i]); const t = sum(rows[i]) || 1; say(`${rows[i][0]}: ${names.map((n, k) => `${n} ${share ? Math.round(100 * num(rows[i][k + 1]) / t) + '%' : rows[i][k + 1]}`).join(', ')}. Total ${sum(rows[i])} ${unit}.`); };
+      const draw = () => rows.forEach((r, i) => cols[i].querySelectorAll('i').forEach((s, k) => { s.style.height = 100 * num(r[k + 1]) / (share ? sum(r) || 1 : top) + '%'; }));
+      choose(ctl, ['Show amounts', 'Show share'], i => { share = !!i; draw(); show(cols.findIndex(c => c.getAttribute('aria-pressed') === 'true')); });
+      stage.append(el('div', { class: 'key' }, ...names.map((n, k) => el('span', { style: `--c:${SERIES[k % 4]}` }, n))), el('div', { class: 'v-trend' }, ...cols));
+      draw(); show(rows.length - 1);
+    },
+
+    ranking(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', top = Math.max(...rows.map(r => num(r[1]))) || 1, total = rows.reduce((a, r) => a + num(r[1]), 0) || 1;
+      const bars = rows.map((r, i) => el('button', { type: 'button', class: 'v-bar', onclick: () => show(i) }, el('span', {}, r[0]), el('span', { class: 'track' }, el('i', { style: `width:${100 * num(r[1]) / top}%` })), el('span', { class: 'val' }, r[1])));
+      const show = i => { press(bars, bars[i]); say(`${rows[i][0]}: ${rows[i][1]}${unit && ' ' + unit}, ${Math.round(100 * num(rows[i][1]) / total)}% of the total. ${rows[i][2] || ''}`); };
+      const order = f => stage.append(...rows.map((_, i) => i).sort(f).map(i => bars[i]));
+      const bySize = (a, b) => num(rows[b][1]) - num(rows[a][1]);
+      choose(ctl, ['Largest first', 'Smallest first', 'By name'], k => order([bySize, (a, b) => bySize(b, a), (a, b) => rows[a][0].localeCompare(rows[b][0])][k]));
+      order(bySize); show(rows.map((_, i) => i).sort(bySize)[0]);
+    },
+
+    graph(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), NS = 'http://www.w3.org/2000/svg';
+      const edges = rows.flatMap(r => list(r[2] || '').map(to => [r[0], to])), nodes = {};
+      const cols = [...new Set(rows.map(r => r[1]))].sort((a, b) => num(a) - num(b));
+      for (const r of rows) nodes[r[0]] = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => trace(r[0]) }, r[0]);
+      const grid = el('div', { class: 'v-graph' }, ...cols.map(c => el('div', {}, ...rows.filter(r => r[1] === c).map(r => nodes[r[0]]))));
+      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true');
+      const id = 'arrow-' + Math.random().toString(36).slice(2, 8);
+      svg.innerHTML = `<defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--ink-soft);stroke:none"/></marker></defs>`;
+      const paths = edges.map(() => { const p = document.createElementNS(NS, 'path'); p.setAttribute('marker-end', `url(#${id})`); svg.append(p); return p; });
+      stage.append(grid, svg);
+      // Links to the next column curve straight across. Links that skip a column run in a lane under the nodes, so they never pass behind one.
+      const at = n => cols.indexOf(rows.find(r => r[0] === n)?.[1]), skips = edges.filter(([a, b]) => at(b) >= 0 && Math.abs(at(b) - at(a)) > 1);
+      grid.style.setProperty('--lanes', skips.length);
+      const layout = () => edges.forEach((edge, i) => {
+        const [a, b] = edge; if (!nodes[a] || !nodes[b]) return;
+        const o = stage.getBoundingClientRect(), p = nodes[a].getBoundingClientRect(), q = nodes[b].getBoundingClientRect(), step = at(b) - at(a);
+        const out = step ? Math.sign(step) : at(a) === cols.length - 1 ? -1 : 1, into = step ? -out : out;   // side each end leaves from: 1 right, -1 left
+        const x1 = (out > 0 ? p.right : p.left) - o.left, x2 = (into > 0 ? q.right : q.left) - o.left, y1 = p.top + p.height / 2 - o.top, y2 = q.top + q.height / 2 - o.top;
+        const lane = skips.indexOf(edge), y = grid.offsetHeight - 6 - 12 * lane;
+        paths[i].setAttribute('d', lane < 0 ? `M${x1} ${y1}C${x1 + 32 * out} ${y1} ${x2 + 32 * into} ${y2} ${x2} ${y2}`
+          : `M${x1} ${y1}C${x1 + 36 * out} ${y1} ${x1 + 20 * out} ${y} ${x1 + 56 * out} ${y}H${x2 + 56 * into}C${x2 + 20 * into} ${y} ${x2 + 36 * into} ${y2} ${x2} ${y2}`);
+      });
+      const trace = n => {
+        const near = new Set([n]); edges.forEach(([a, b]) => { if (a === n) near.add(b); if (b === n) near.add(a); });
+        for (const [k, b] of Object.entries(nodes)) { b.setAttribute('aria-pressed', String(k === n)); b.classList.toggle('on', near.has(k)); b.classList.toggle('off', !near.has(k)); }
+        edges.forEach(([a, b], i) => { const on = a === n || b === n; paths[i].setAttribute('class', on ? 'on' : 'off'); });
+        const into = edges.filter(e => e[1] === n).map(e => e[0]), from = edges.filter(e => e[0] === n).map(e => e[1]);
+        say(`${n}. ${rows.find(r => r[0] === n)[3] || ''} Links to ${from.join(', ') || 'nothing'}. Used by ${into.join(', ') || 'nothing'}.`);
+      };
+      const clear = () => { Object.values(nodes).forEach(b => { b.className = ''; b.setAttribute('aria-pressed', 'false'); }); paths.forEach(p => p.removeAttribute('class')); say(`${rows.length} nodes, ${edges.length} links. Select a node to trace it.`); };
+      ctl.append(el('button', { class: 'chip', type: 'button', onclick: clear }, 'Show all links'));
+      new ResizeObserver(layout).observe(stage); layout(); clear();
+    },
+
+    steps(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig);
+      const marks = rows.map((r, i) => el('button', { type: 'button', 'data-mark': '', 'data-n': i + 1, 'aria-label': `Step ${i + 1}: ${r[0]}` }, el('span', { class: 't' }, r[0])));
+      stage.append(el('div', { class: 'v-steps' }, ...marks));
+      walk(fig, ctl, marks, i => say(`${i + 1} of ${rows.length}. ${rows[i][0]}: ${rows[i][1]}`));
+    },
+
+    sequence(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), who = [...new Set(rows.flatMap(r => [r[0], r[1]]))];
+      const marks = rows.map(r => {
+        const a = who.indexOf(r[0]), b = who.indexOf(r[1]), lo = Math.min(a, b), span = Math.abs(a - b) + 1;
+        const msg = el('span', { class: 'msg' + (b < a ? ' back' : ''), style: `grid-column:${lo + 1} / span ${span};--in:${50 / span}%` }, r[2]);
+        if (a !== b) msg.append(el('i'));
+        return el('button', { type: 'button', 'aria-label': `${r[0]} to ${r[1]}: ${r[2]}` }, msg);
+      });
+      stage.append(el('div', { class: 'v-seq', style: `--n:${who.length}` }, el('div', { class: 'who' }, ...who.map(w => el('span', {}, w))), ...marks));
+      walk(fig, ctl, marks, i => say(`${i + 1} of ${rows.length}. ${rows[i][0]} to ${rows[i][1]}: ${rows[i][2]}. ${rows[i][3] || ''}`));
+    },
+
+    change(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', top = Math.max(...rows.flatMap(r => [num(r[1]), num(r[2])])) || 1;
+      const pct = r => num(r[1]) ? Math.round(100 * (num(r[2]) - num(r[1])) / num(r[1])) : 0, signed = v => (v > 0 ? '+' : '') + v + '%';
+      const bars = rows.map((r, i) => { const x = 100 * num(r[1]) / top, y = 100 * num(r[2]) / top;
+        return el('button', { type: 'button', class: 'v-bar change', onclick: () => show(i) }, el('span', {}, r[0]), el('span', { class: 'track' }, el('i', { style: `left:${Math.min(x, y)}%;width:${Math.abs(x - y)}%` }), el('b', { style: `left:${x}%` }), el('b', { class: 'to', style: `left:${y}%` })), el('span', { class: 'val' })); });
+      const show = i => { press(bars, bars[i]); const r = rows[i]; say(`${r[0]}: ${r[1]} to ${r[2]} ${unit}, ${signed(pct(r))}. ${r[3] || ''}`); };
+      const draw = k => { rows.map((_, i) => i).sort((p, q) => k ? pct(rows[p]) - pct(rows[q]) : p - q).forEach(i => { bars[i].querySelector('.val').textContent = k ? signed(pct(rows[i])) : rows[i][2]; stage.append(bars[i]); }); };
+      choose(ctl, ['Show new values', 'Show and sort by % change'], draw);
+      stage.append(el('div', { class: 'key' }, el('span', { style: '--c:color-mix(in srgb, var(--ink) 35%, transparent)' }, 'Before'), el('span', { style: '--c:var(--accent)' }, 'After')));
+      draw(0); show(0);
+    },
+
+    split(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', total = rows.reduce((a, r) => a + num(r[1]), 0) || 1;
+      const segs = rows.map((r, i) => el('button', { type: 'button', 'aria-label': r[0], style: `--c:${shade(i, rows.length)};flex:${num(r[1])} 1 0`, onclick: () => show(i) }));
+      const names = rows.map((r, i) => el('button', { type: 'button', style: `--c:${shade(i, rows.length)}`, onclick: () => show(i) }, el('i'), `${r[0]} ${Math.round(100 * num(r[1]) / total)}%`));
+      const show = i => { press(segs, segs[i]); press(names, names[i]); say(`${rows[i][0]}: ${rows[i][1]} of ${+total.toFixed(1)} ${unit}. ${rows[i][2] || ''}`); };
+      ctl.remove(); stage.append(el('div', { class: 'v-split' }, ...segs), el('div', { class: 'v-legend' }, ...names)); show(0);
+    },
+
+    heatmap(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', all = rows.flatMap(r => r.slice(1).map(num)), top = Math.max(...all) || 1;
+      const cells = rows.map(r => r.slice(1).map((v, k) => el('button', { type: 'button', 'aria-label': `${r[0]}, ${heads[k + 1]}: ${v}`, onclick: () => show(r, k) }, v)));
+      const show = (r, k) => { const i = rows.indexOf(r), v = num(r[k + 1]); press(cells.flat(), cells[i][k]); say(`${r[0]}, ${heads[k + 1]}: ${r[k + 1]} ${unit}. Rank ${all.filter(x => x > v).length + 1} of ${all.length}.`); };
+      const draw = byRow => rows.forEach((r, i) => { const m = byRow ? Math.max(...r.slice(1).map(num)) || 1 : top; cells[i].forEach((c, k) => c.style.setProperty('--v', Math.round(60 * num(r[k + 1]) / m) + '%')); });
+      choose(ctl, ['Shade across the table', 'Shade within each row'], draw);
+      stage.append(el('div', { class: 'v-heat', style: `grid-template-columns:minmax(44px,max-content) repeat(${heads.length - 1},minmax(0,1fr))` }, el('span'), ...heads.slice(1).map(h => el('span', {}, h)), ...rows.flatMap((r, i) => [el('span', { class: 'row' }, r[0]), ...cells[i]])));
+      draw(0); const i = all.indexOf(top), w = heads.length - 1; show(rows[Math.floor(i / w)], i % w);
+    },
+
+    scatter(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), pos = v => 4 + 9.2 * Math.max(0, Math.min(10, num(v)));
+      const dots = rows.map((r, i) => el('button', { type: 'button', 'aria-label': r[0], style: `left:${pos(r[1])}%;bottom:${pos(r[2])}%`, onclick: () => show(i) }, i + 1));
+      const names = rows.map((r, i) => el('button', { type: 'button', onclick: () => show(i) }, `${i + 1}. ${r[0]}`));
+      const show = i => { press(dots, dots[i]); press(names, names[i]); const r = rows[i]; say(`${r[0]}: ${heads[1].toLowerCase()} ${r[1]}, ${heads[2].toLowerCase()} ${r[2]} out of 10. ${r[3] || ''}`); };
+      const best = r => num(r[1]) <= 5 && num(r[2]) >= 5;
+      choose(ctl, ['Show all', `Show low ${heads[1].toLowerCase()}, high ${heads[2].toLowerCase()}`], k => { rows.forEach((r, i) => { dots[i].hidden = names[i].hidden = !!k && !best(r); }); say(`Showing ${dots.filter(d => !d.hidden).length} of ${rows.length}.`); });
+      stage.append(el('p', { class: 'meta' }, `Higher up is more ${heads[2].toLowerCase()}.`), el('div', { class: 'v-scatter' }, ...dots), el('div', { class: 'v-axes' }, el('span', {}, `Low ${heads[1].toLowerCase()}`), el('span', {}, `High ${heads[1].toLowerCase()}`)), el('div', { class: 'v-legend' }, ...names));
+      show(0);
+    },
+
+    estimate(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', values = rows.map(r => num(r[2]));
+      const segs = rows.map((r, i) => el('span', { class: 'track' }, el('i'))), vals = rows.map(() => el('span', { class: 'val' }));
+      const top = Math.max(...rows.map(r => num(r[3]) * num(r[4]))) || 1, d = v => +v.toFixed(1);
+      const draw = () => {
+        const parts = rows.map((r, i) => values[i] * num(r[4])), total = parts.reduce((a, b) => a + b, 0), big = parts.indexOf(Math.max(...parts));
+        parts.forEach((v, i) => { segs[i].firstChild.style.width = 100 * v / top + '%'; vals[i].textContent = d(v); vals[i].parentElement?.classList.toggle('pick', i === big); });
+        say(`Total ${d(total)} ${unit}. ${rows[big][0]} is the largest part, at ${Math.round(100 * parts[big] / (total || 1))}%.`);
+      };
+      const sliders = rows.map((r, i) => slider(r[0], { min: num(r[1]), max: num(r[3]), step: Number.isInteger(num(r[1])) && Number.isInteger(num(r[3])) ? 1 : 'any', value: num(r[2]) }, v => String(d(+v)), v => { values[i] = v; draw(); }));
+      ctl.append(el('button', { class: 'chip', type: 'button', onclick: () => sliders.forEach((s, i) => { const x = s.querySelector('input'); x.value = num(rows[i][2]); x.dispatchEvent(new Event('input')); }) }, 'Reset to the starting estimate'));
+      stage.append(...sliders, ...rows.map((r, i) => el('div', { class: 'v-bar' }, el('span', {}, r[0]), segs[i], vals[i]))); draw();
+    },
+
+    timeline(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), unit = fig.dataset.unit || '', from = num(rows[0][0]), end = num(rows.at(-1)[0]), pos = t => 100 * (t - from) / (end - from || 1);
+      const COLOR = { bad: 'var(--danger)', ok: 'var(--ok)' }, fill = el('i');
+      const marks = rows.map(r => el('button', { type: 'button', 'aria-label': `${r[0]} ${unit}: ${r[1]}`, style: `left:${pos(num(r[0]))}%;--c:${COLOR[r[2]] || 'var(--ink-soft)'}`, onclick: () => { input.value = num(r[0]); input.dispatchEvent(new Event('input')); } }));
+      const at = t => {
+        const i = rows.reduce((a, r, k) => num(r[0]) <= t ? k : a, 0), next = rows[i + 1]; fill.style.width = pos(t) + '%';
+        marks.forEach((m, k) => m.classList.toggle('past', k <= i)); press(marks, marks[i]);
+        say(`${rows[i][0]} ${unit}: ${rows[i][1]}. ${rows[i][3] || ''} ${next ? `Next after ${+(num(next[0]) - num(rows[i][0])).toFixed(1)} ${unit}: ${next[1]}.` : 'Last event.'}`);
+      };
+      const scrub = slider('Move through time', { min: from, max: end, step: 'any', value: from }, v => String(Math.round(v)), at), input = scrub.querySelector('input');
+      ctl.remove(); stage.append(el('div', { class: 'key' }, ...[['Problem', 'var(--danger)'], ['Recovery', 'var(--ok)'], ['Other', 'var(--ink-soft)']].map(([t, c]) => el('span', { style: `--c:${c}` }, t))), el('div', { class: 'v-time' }, fill, ...marks), scrub); at(from);
+    },
+
+    score(fig) {
+      const { heads, rows } = read(fig), { ctl, stage, say } = frame(fig), options = heads.slice(1);
+      const weights = rows.map(() => 1);
+      const bars = options.map(o => el('div', { class: 'v-bar' }, el('span', {}, o), el('span', { class: 'track' }, el('i')), el('span', { class: 'val' })));
+      const draw = () => {
+        const max = 5 * weights.reduce((a, b) => a + b, 0) || 1;
+        const totals = options.map((_, k) => rows.reduce((a, r, i) => a + weights[i] * num(r[k + 1]), 0)), best = Math.max(...totals), winners = options.filter((_, k) => totals[k] === best);
+        bars.forEach((b, k) => { b.querySelector('i').style.width = 100 * totals[k] / max + '%'; b.querySelector('.val').textContent = totals[k]; b.classList.toggle('pick', totals[k] === best); });
+        say(!weights.some(Boolean) ? 'Every weight is 0. Raise one to compare the options.' : winners.length > 1 ? `Tie between ${winners.join(' and ')} at ${best} points.` : `${winners[0]} leads with ${best} points.`);
+      };
+      const sliders = rows.map((r, i) => slider(r[0], { min: 0, max: 3, step: 1, value: 1 }, v => `x${v}`, v => { weights[i] = v; draw(); }));
+      ctl.append(el('button', { class: 'chip', type: 'button', onclick: () => sliders.forEach(s => { const x = s.querySelector('input'); x.value = 1; x.dispatchEvent(new Event('input')); }) }, 'Reset weights'));
+      stage.append(...sliders, ...bars); draw();
+    },
+
+    matrix(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig), LEVEL = ['Low', 'Medium', 'High'];
+      const grade = s => { const n = LEVEL.findIndex(l => l.toLowerCase() === s.toLowerCase()) + 1 || num(s); if (![1, 2, 3].includes(n)) throw Error(`"${s}" is not Low, Medium, High or 1 to 3`); return n; };
+      const risks = rows.map(r => ({ li: grade(r[1]), im: grade(r[2]) })), level = i => risks[i].li * risks[i].im;
+      const marks = rows.map((r, i) => el('button', { type: 'button', 'aria-label': r[0], onclick: () => show(i) }, `R${i + 1}`));
+      const show = i => { press(marks, marks[i]); const r = rows[i]; say(`R${i + 1}. ${r[0]}: ${LEVEL[risks[i].li - 1].toLowerCase()} likelihood, ${LEVEL[risks[i].im - 1].toLowerCase()} impact. ${r[3] || ''}`); };
+      const grid = el('div', { class: 'v-matrix' });
+      for (const im of [3, 2, 1]) {
+        grid.append(el('span', { class: 'ax' }, LEVEL[im - 1]));
+        for (const li of [1, 2, 3]) grid.append(el('div', { class: 'cell', 'data-mark': '', style: `--bg:var(--${im * li >= 6 ? 'danger' : im * li >= 3 ? 'warn' : 'ok'}-soft)` }, ...marks.filter((_, i) => risks[i].li === li && risks[i].im === im)));
+      }
+      grid.append(el('span'), ...LEVEL.map(l => el('span', { class: 'ax', style: 'text-align:center' }, l)));
+      stage.append(el('p', { class: 'meta' }, 'Rows show impact, columns show likelihood.'), grid);
+      choose(ctl, ['Show all risks', 'Show high risks only'], k => { marks.forEach((m, i) => { m.hidden = !!k && level(i) < 6; }); say(`Showing ${marks.filter(m => !m.hidden).length} of ${marks.length} risks.`); });
+      show(rows.map((_, i) => i).sort((a, b) => level(b) - level(a))[0]);
+    },
+
+    schedule(fig) {
+      const { rows } = read(fig), { ctl, stage, say } = frame(fig); let factor = 1, at = null, scale = 0;
+      const bars = rows.map((r, i) => el('button', { type: 'button', class: 'v-bar', onclick: () => { at = i; draw(); } }, el('span', {}, r[0]), el('span', { class: 'track' }, el('i')), el('span', { class: 'val' })));
+      const draw = () => {
+        const span = {}, find = (n, seen = []) => { if (span[n]) return span[n]; const r = rows.find(x => x[0] === n); if (!r || seen.includes(n)) return { start: 0, end: 0 }; const start = Math.max(0, ...list(r[2] || '').map(p => find(p, [...seen, n]).end)); return span[n] = { start, end: start + num(r[1]) * factor }; };
+        const end = Math.max(...rows.map(r => find(r[0]).end)) || 1, d = v => +v.toFixed(1);
+        scale ||= 1.5 * end;   // fixed scale, so the bars visibly grow up to the slider's 150%
+        rows.forEach((r, i) => { const s = find(r[0]), bar = bars[i].querySelector('i'); bar.style.left = 100 * s.start / scale + '%'; bar.style.width = 100 * (s.end - s.start) / scale + '%'; bars[i].querySelector('.val').textContent = d(s.end - s.start) + 'd'; });
+        press(bars, bars[at]);
+        say(at === null ? `The whole plan takes ${d(end)} working days. Select a task for its check.` : `${rows[at][0]}: day ${d(span[rows[at][0]].start)} to ${d(span[rows[at][0]].end)}. ${rows[at][3] || ''} The whole plan takes ${d(end)} days.`);
+      };
+      stage.append(slider('Task duration', { min: 50, max: 150, step: 10, value: 100 }, v => v + '%', v => { factor = v / 100; draw(); }), ...bars);
+      ctl.remove(); draw();
+    },
+  };
+  // One bad table must not stop the figures after it. check.mjs reports data-error.
+  document.querySelectorAll('[data-visual]').forEach(fig => { try { parts[fig.dataset.visual]?.(fig); } catch (e) { fig.dataset.error = e.message; console.error(fig.dataset.visual, e); } });
+})();
+</script>
