@@ -633,7 +633,7 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 - **Pull tokens, don't invent them.** A project with its own design system supplies the tokens (see `matching-your-style.md`). Otherwise use §2 and §3.
 - **Pretty is not proof.** Find the claim the reader would challenge and put it where they'll see it first.
 - **Stay scoped.** Prototype the one animation asked about; explain the one module.
-- **Verify, then upload.** Run `check.mjs` until it passes. Then **read every full-page screenshot it saves, top to bottom** (each view at 1440, light and dark at 400) and write down what you see against the §20 screenshot list. Fix, rerun, and look again. Click every control and copy button. Then upload a draft with the `publish` skill. Make it public only when the user says "publish" in that turn.
+- **Verify, then upload.** Run `check.mjs` until it passes. Then **read every full-page screenshot it saves, top to bottom** (each view at 1440, light and dark at 400) and write down what you see against the §20 screenshot list. Fix, rerun, and look again. Click every control and copy button. Then host it with the `publish` skill. Make it public only when the user says "publish" in that turn.
 
 ## 20. Review checklist
 

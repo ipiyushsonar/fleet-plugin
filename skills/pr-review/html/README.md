@@ -25,4 +25,4 @@ An interactive review page: findings pinned to diff lines, core files open, mech
 
    The script needs only Node. On Windows, bare `python`/`python3` may be the Microsoft Store stub; if you need Python for anything else, use `uv run --no-project python`.
 6. **Verify.** Run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <review.html> --out <scratch>/shots` and fix failures until it passes. Diff tables scroll inside `.diff-wrap`, so they don't count as page overflow. Look at the screenshots.
-7. **Publish** only when the user asks, using the `publish` skill. It uploads a draft for review. Otherwise report the local path.
+7. **Publish** only when the user asks, using the `publish` skill, which picks the host. Otherwise report the local path.

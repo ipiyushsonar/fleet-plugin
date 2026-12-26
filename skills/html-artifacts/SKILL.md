@@ -86,9 +86,7 @@ Read the one that matches (several if the request spans categories) for layout p
    - Fix every failure and rerun until it prints PASS.
    - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items: numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.
    - The script knows that a control changes something, not that it changes the right thing. Try each one yourself.
-3. **Upload as a private draft** with the `publish` skill and return the draft URL together with the local file's full path. Publish publicly only when the user says "publish" in the current turn. If they said not to upload, report the local path.
-
-Use claude.ai's built-in Artifact tool only when the user asks for a claude.ai artifact. The default host is the artifact server.
+3. **Host it** with the `publish` skill, which picks the host, and return the link together with the local file's full path. Without that skill, use the harness's own artifact tool if it has one, else report the local path. Make it public only when the user says "publish" in the current turn. If they said not to upload, report the local path.
 
 ## Cost
 
