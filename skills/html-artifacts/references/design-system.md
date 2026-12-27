@@ -1,86 +1,86 @@
 ---
 version: beta
-name: Piyush Design System — Riso
-description: One expressive system for product UI and for the single-file HTML artifacts an agent produces. Two canvases — Broadsheet (near-white sheet, ink rules, bold grotesque display) and Night (slate console, electric cobalt, same grotesque display) — with cobalt and a pink print spot as the only non-status hues, three semantic colors, rounded-square controls and labels, heavy rules, and hard offset shadows on lead surfaces. Bricolage Grotesque display, Inter Tight text, JetBrains Mono code, loaded from Google Fonts so every machine renders the same page. Motion under 300ms, and structure that follows the content so each page type and each artifact takes its own shape.
+name: Piyush Design System — Clean sheet
+description: One system for product UI and for the single-file HTML artifacts an agent produces. Two canvases — Sheet (neutral near-white, ink rules) and Night (near-black slate) — with vermilion as the one action hue, red, amber and green for status, violet for open questions, 2px corners and no offset shadows. Archivo for display and text, Spline Sans Mono for kickers and code, loaded from Google Fonts so every machine renders the same page. Motion under 300ms, and structure that follows the content so each page type and each artifact takes its own shape.
 
 colors:
-  page: "#f7f7f5"
+  page: "#f4f4f2"
   surface: "#ffffff"
-  well: "#f0f0ee"
-  rule: "#e2e2df"
-  rule-strong: "#1c1915"
-  ink: "#1c1915"
-  ink-soft: "#5b5245"
-  ink-faint: "#857a69"
-  accent: "#2b4bff"
-  accent-active: "#1e3ae0"
-  accent-soft: "rgba(43, 75, 255, 0.10)"
+  well: "#eaeae6"
+  rule: "#d4d4ce"
+  rule-strong: "#191b22"
+  ink: "#191b22"
+  ink-soft: "#565a66"
+  ink-faint: "#686761"
+  accent: "#b83b12"
+  accent-active: "#963010"
+  accent-soft: "rgba(184, 59, 18, 0.08)"
   on-accent: "#ffffff"
-  spot: "#ff5fa2"
-  spot-soft: "#ffd2df"
-  danger: "#c0392b"
-  danger-soft: "#ffd2df"
+  danger: "#b3203f"
+  danger-soft: "#fbe6ea"
   on-danger: "#ffffff"
-  warn: "#8f5a00"
-  warn-soft: "#ffe6b8"
-  ok: "#1f7a4d"
-  ok-soft: "#cfe8d8"
+  warn: "#855400"
+  warn-soft: "#fbe7bd"
+  ok: "#22695a"
+  ok-soft: "#e0f0eb"
+  ask: "#6b42a3"
+  ask-soft: "#eee7f8"
 
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Inter Tight, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontWeight: 700
   h1:
     fontFamily: "var(--display)"
     fontSize: 36px
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: -0.03em
+    letterSpacing: -0.02em
   h2:
     fontFamily: "var(--display)"
     fontSize: 26px
     fontWeight: 700
     lineHeight: 1.18
-    letterSpacing: -0.025em
+    letterSpacing: -0.015em
   h3:
-    fontFamily: "Inter Tight, Inter, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: 17.5px
     fontWeight: 600
     lineHeight: 1.35
     letterSpacing: -0.01em
   body-lg:
-    fontFamily: "Inter Tight, Inter, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: 17px
     fontWeight: 400
     lineHeight: 1.65
     letterSpacing: 0
   body:
-    fontFamily: "Inter Tight, Inter, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: 0
   body-sm:
-    fontFamily: "Inter Tight, Inter, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: 0
   label:
-    fontFamily: "Inter Tight, Inter, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Archivo, Segoe UI, system-ui, sans-serif"
     fontSize: 12.5px
     fontWeight: 500
     lineHeight: 1.3
     letterSpacing: 0
   kicker:
-    fontFamily: "JetBrains Mono, IBM Plex Mono, Consolas, ui-monospace, monospace"
+    fontFamily: "Spline Sans Mono, Consolas, ui-monospace, monospace"
     fontSize: 10px
     fontWeight: 500
     lineHeight: 1.25
     letterSpacing: 0.1em
     textTransform: uppercase
   code:
-    fontFamily: "JetBrains Mono, IBM Plex Mono, Consolas, ui-monospace, monospace"
+    fontFamily: "Spline Sans Mono, Consolas, ui-monospace, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.55
@@ -90,14 +90,14 @@ typography:
     fontSize: 30px
     fontWeight: 700
     lineHeight: 1
-    letterSpacing: -0.03em
+    letterSpacing: -0.02em
 
 rounded:
-  sm: 4px
-  md: 6px
-  lg: 8px
-  xl: 10px
-  "2xl": 12px
+  sm: 2px
+  md: 2px
+  lg: 2px
+  xl: 2px
+  "2xl": 2px
   full: 9999px
 
 spacing:
@@ -111,8 +111,6 @@ spacing:
   3xl: 64px
 
 shadows:
-  control: "2px 2px 0 var(--spot)"
-  panel: "4px 4px 0 var(--accent)"
   popover: "0 8px 24px rgba(0, 0, 0, 0.18)"
   modal: "0 24px 64px rgba(0, 0, 0, 0.22)"
 
@@ -120,20 +118,19 @@ components:
   kicker:
     typography: "{typography.kicker}"
     textColor: "{colors.ink-soft}"
-    marker: "8px {colors.spot} square, radius 2px"
+    marker: "8px {colors.accent} square"
   button-primary:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
-    borderColor: "{colors.ink}"
+    borderColor: "{colors.accent}"
     typography: "{typography.body}"
     fontWeight: 500
     rounded: "{rounded.lg}"
-    shadow: "{shadows.control}"
     padding: "0 16px"
     height: 36px
   button-primary-active:
     transform: "translate(1px, 1px)"
-    shadow: "1px 1px 0 var(--spot)"
+    backgroundColor: "{colors.accent-active}"
   button-secondary:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -182,7 +179,7 @@ components:
     rounded: "{rounded.xl}"
     padding: "20px 24px"
   card-lead:
-    shadow: "{shadows.panel}"
+    borderTop: "6px solid {colors.accent}"
   badge:
     backgroundColor: "{colors.well}"
     textColor: "{colors.ink}"
@@ -201,6 +198,8 @@ components:
     backgroundColor: "{colors.ok-soft}"
   badge-accent:
     backgroundColor: "{colors.accent-soft}"
+  badge-ask:
+    backgroundColor: "{colors.ask-soft}"
   chip:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -211,9 +210,9 @@ components:
     padding: "0 12px"
     height: 28px
   chip-selected:
-    backgroundColor: "{colors.accent}"
-    borderColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
+    backgroundColor: "{colors.ink}"
+    borderColor: "{colors.ink}"
+    textColor: "{colors.page}"
     fontWeight: 600
   tab-bar:
     backgroundColor: "{colors.page}"
@@ -263,7 +262,7 @@ components:
     borderColor: "{colors.rule-strong}"
     borderWidth: 2px
     borderLeft: "6px solid {colors.accent}"
-    borderRadius: "0 10px 10px 0"
+    borderRadius: "0 2px 2px 0"
     typography: "{typography.body-lg}"
     padding: "16px 20px"
   stat:
@@ -282,9 +281,9 @@ components:
     rounded: "{rounded.lg}"
     padding: "14px 16px"
   mark:
-    backgroundColor: "{colors.spot-soft}"
+    backgroundColor: "{colors.accent-soft}"
     textColor: "{colors.ink}"
-    borderRadius: "4px"
+    borderRadius: "2px"
     padding: "0 4px"
   modal:
     backgroundColor: "{colors.surface}"
@@ -328,20 +327,20 @@ One system for two jobs: the product interfaces we build, and the single-file HT
 
 ## Overview
 
-A surface built on this system looks like a Risograph broadsheet that learned to run in a terminal: a near-white sheet with heavy ink rules and a bold grotesque verdict on the light side, a slate console with electric cobalt and the same grotesque display on the dark side. Ink carries prose and primary action. Cobalt `{colors.accent}` is the one action and selection hue: links, focus, selected chips, active rules, the hot path, a panel's hard offset shadow. A single pink print spot `{colors.spot}` adds the second ink — a small square before a kicker, a highlighter behind the one phrase that matters, the offset shadow under a primary button. It is decoration only and never the sole carrier of meaning. Red, amber, and green remain the only status hues: blocking, at risk, done. They appear as tinted rounded-square badges, 4px edges, and inline text, never as filled blocks behind paragraphs. Panels and lead cards wear a 2px ink border and, sparingly, a hard 4px offset shadow with no blur. Nothing soft-shadowed exists below a popover. Motion is short and answers a question.
+A surface built on this system looks like a clean printed sheet: a neutral near-white page with ink rules and sentence-case Archivo headings on the light side, a near-black slate with a lifted vermilion on the dark side. Ink carries prose and selection. Vermilion `{colors.accent}` is the one action hue: primary buttons, links, focus, active rules, the hot path. Red, amber and green are the status hues: blocking, at risk, done. Violet `{colors.ask}` marks a question or a decision someone has to make. They appear as tinted badges, 4px or 6px edges, and inline text, never as filled blocks behind paragraphs. Corners are 2px. Nothing casts a shadow below a popover. Motion is short and answers a question.
 
 **Key characteristics**
 
-- Two canvases, one family: **Broadsheet** (light) is a near-white sheet `{colors.page}` with ink rules and cobalt; **Night** (dark) is slate `{colors.page}` with lifted cobalt. Both use Bricolage Grotesque display, Inter Tight body and JetBrains Mono. Dark is a first-class theme, not an inversion.
-- Ink does the talking, cobalt does the acting: `{colors.accent}` for links, focus, selection, active rules, and lead-panel offset shadows.
-- A pink spot `{colors.spot}` for print punctuation: kicker squares, `mark` highlights, button offset shadows.
-- Three status colours with fixed meanings, carried as text, edges, and soft tints on rounded-square badges.
-- Rounded-square geometry: radii 4 / 6 / 8 / 10 / 12, shrinking as elements nest. Pills are reserved for dots, toggles, and progress tracks — never chips or badges.
+- Two canvases, one family: **Sheet** (light) is a neutral near-white `{colors.page}` with ink rules; **Night** (dark) is slate `{colors.page}` with lifted accents. Both use Archivo and Spline Sans Mono. Dark is a first-class theme, not an inversion.
+- Ink does the talking, vermilion does the acting: `{colors.accent}` for primary buttons, links, focus, active rules and the hot path. Selection is an ink fill.
+- Kicker squares and `mark` highlights take the accent; there is no decorative hue.
+- Status colours have fixed meanings, carried as text, edges and soft tints on badges; violet is only for questions and decisions.
+- Near-square geometry: 2px corners everywhere. Pills are reserved for dots, toggles and progress tracks — never chips or badges.
 - Heavy rules: 2px `{colors.rule-strong}` under headers and above tables; 1px `{colors.rule}` hairlines between rows.
-- Hard offset shadows on at most one or two moments per view: primary buttons (`2px 2px 0` spot) and lead panels (`4px 4px 0` accent).
+- No offset shadows. Soft shadows exist only under popovers and modals.
 - Range by design: every page type leads with its own element and compositions vary — editorial spread, board, split, sheet, poster/deck — not one template with different words.
 - Interactive by default: the reader filters, sorts, expands, steps, or toggles, not only scrolls.
-- Three faces, one Google Fonts request: Bricolage Grotesque 600/700, Inter Tight 400/500/600, JetBrains Mono 400/500/600.
+- Two faces, one Google Fonts request: Archivo 400/500/600/700, Spline Sans Mono 400/500/600.
 - Motion in three durations, 120 / 200 / 300ms, honouring reduced motion.
 
 ---
@@ -350,117 +349,83 @@ A surface built on this system looks like a Risograph broadsheet that learned to
 
 | Principle | Meaning |
 |---|---|
-| **Print energy, product discipline** | Heavy rules, spot inks, display type, hard offset shadows — arranged with tool-grade clarity. |
-| **Ink for prose, cobalt for action** | Ink text and primary buttons; cobalt marks what can be clicked, selected, focused, or followed. |
-| **The spot is punctuation** | Pink appears as a kicker square, a highlight mark, or a button shadow — never as a status, never as body colour. |
-| **Color means something** | Status colours are red, amber, green only. If a colour can be removed without losing information, remove it. |
-| **Two canvases, one system** | Broadsheet and Night share tokens, geometry, and components; type and colour flip together with the theme. |
+| **Clean sheet, product discipline** | Neutral paper, ink rules and confident headings, arranged with tool-grade clarity. |
+| **Ink for prose, vermilion for action** | Ink text and selection; vermilion marks what can be clicked, focused or followed. |
+| **One action hue** | Vermilion is never a status. A blocking item is red, and says so in words. |
+| **Color means something** | Status colours are red, amber, green; violet means a decision is open. If a colour can be removed without losing information, remove it. |
+| **Two canvases, one system** | Sheet and Night share tokens, geometry, and components; type and colour flip together with the theme. |
 | **Shape follows content** | A review looks like findings on a diff, an incident like a timeline, an options page like columns, a deck like slides. Same identity, different structure. |
 | **Range kills sameness** | Two artifacts of different types should not share a skeleton. Vary composition, density, lead element, and interaction model — not just accent colour. |
-| **Rounded squares over pills** | 4–10px radii on controls, badges, panels. Pills only for dots and toggles. |
-| **Rules over boxes, then bold boxes** | Start with a 2px rule and whitespace; when a panel is earned it gets a 2px ink edge and maybe a hard offset shadow. |
+| **Near-square over pills** | 2px corners on controls, badges, panels. Pills only for dots and toggles. |
+| **Rules over boxes** | Start with a 2px rule and whitespace; when a panel is earned it gets a 2px ink edge and no shadow. |
 | **Dynamic by default** | The reader can filter, sort, toggle, expand, step, or inspect. Static walls of text are the failure mode. |
 | **Motion confirms, never entertains** | Every animation answers "what just happened?" and finishes in under 300ms. |
-| **8px is law** | Spacing, sizing, and radii are multiples of 4, preferring 8. |
+| **8px is law** | Spacing and sizing are multiples of 4, preferring 8. Radii are 2px. |
 
-Reject the "AI default look": gradient heroes, four shades of indigo, emoji headers, glassmorphism, card-inside-card layouts, centred-everything heroes, logo placeholders, generic ivory plus terracotta, tracked uppercase on every label, and a brand hue sprinkled as decoration. The light canvas is neutral near-white with ink rules, cobalt, and the pink spot — never warm ivory. Three or more tells in a draft means restart it.
+Reject the "AI default look": gradient heroes, four shades of indigo, emoji headers, glassmorphism, card-inside-card layouts, centred-everything heroes, logo placeholders, generic ivory plus terracotta, tracked uppercase on every label, and a brand hue sprinkled as decoration. The light canvas is neutral near-white with ink rules and vermilion — never warm ivory. Three or more tells in a draft means restart it.
 
 ---
 
 ## 2. Color
 
-Light is the **Broadsheet**; dark is **Night**. Both are selected by `prefers-color-scheme` and overridable with `data-theme`.
+Light is the **Sheet**; dark is **Night**. Both are selected by `prefers-color-scheme` and overridable with `data-theme`.
 
 ```css
 :root, [data-theme="light"] {
-  --page:        #f7f7f5;   /* near-white canvas */
-  --surface:     #ffffff;   /* cards, panels, rail, inputs */
-  --well:        #f0f0ee;   /* code background, muted fills */
-  --rule:        #e2e2df;   /* hairline row borders */
-  --rule-strong: #1c1915;   /* 2px rules, table header edge, panel borders */
+  --page:#f4f4f2; --surface:#ffffff; --well:#eaeae6; --rule:#d4d4ce; --rule-strong:#191b22;
+  --ink:#191b22; --ink-soft:#565a66; --ink-faint:#686761;
+  --accent:#b83b12; --accent-active:#963010; --accent-soft:rgba(184,59,18,.08); --on-accent:#ffffff;
+  --danger:#b3203f; --danger-soft:#fbe6ea; --on-danger:#ffffff;
+  --warn:#855400; --warn-soft:#fbe7bd;
+  --ok:#22695a; --ok-soft:#e0f0eb;
+  --ask:#6b42a3; --ask-soft:#eee7f8;
 
-  --ink:         #1c1915;   /* primary text, primary button fill */
-  --ink-soft:    #5b5245;   /* secondary text, captions, labels */
-  --ink-faint:   #857a69;   /* metadata only */
-
-  --accent:        #2b4bff;                /* cobalt: links, focus, selected chips, active rules, hot path, panel shadow */
-  --accent-active: #1e3ae0;
-  --accent-soft:   rgba(43, 75, 255, 0.10);
-  --on-accent:     #ffffff;                /* text on ink, accent, and danger fills */
-
-  --spot:        #ff5fa2;   /* pink print spot: kicker squares, mark, button shadow — decoration only */
-  --spot-soft:   #ffd2df;   /* highlight behind marked text */
-
-  --danger:      #c0392b;  --danger-soft: #ffd2df;  /* blocking, critical, error, removed */
-  --warn:        #8f5a00;  --warn-soft:   #ffe6b8;  /* at risk, in progress, attention */
-  --ok:          #1f7a4d;  --ok-soft:     #cfe8d8;  /* done, safe, added */
-  --on-danger:   #ffffff;
-
-  --shadow-control: 2px 2px 0 var(--spot);
-  --shadow-panel:   4px 4px 0 var(--accent);
-  --shadow-pop:     0 8px 24px rgba(0, 0, 0, 0.18);
-  --shadow-modal:   0 24px 64px rgba(0, 0, 0, 0.22);
+  --shadow-pop:   0 8px 24px rgba(0,0,0,.18);
+  --shadow-modal: 0 24px 64px rgba(0,0,0,.22);
 }
 
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --page:        #0b0f16;   /* slate console */
-  --surface:     #111a28;
-  --well:        #151f30;
-  --rule:        #243149;
-  --rule-strong: #44546f;
+  --page:#121318; --surface:#1b1d23; --well:#23262e; --rule:#31343d; --rule-strong:#565b69;
+  --ink:#eeeeea; --ink-soft:#a6a8b2; --ink-faint:#8b8e99;
+  --accent:#ff8559; --accent-active:#ffa07d; --accent-soft:rgba(255,133,89,.14); --on-accent:#121318;
+  --danger:#ff7b93; --danger-soft:rgba(255,123,147,.18); --on-danger:#121318;
+  --warn:#f0b050; --warn-soft:rgba(240,176,80,.16);
+  --ok:#5cc2ac; --ok-soft:rgba(92,194,172,.16);
+  --ask:#bb9cee; --ask-soft:rgba(187,156,238,.16);
 
-  --ink:         #f1f5fb;
-  --ink-soft:    #aab8cf;
-  --ink-faint:   #8b9dbb;
-
-  --accent:        #6b9bff;   /* electric cobalt lifted for dark */
-  --accent-active: #8fb5ff;
-  --accent-soft:   rgba(107, 155, 255, 0.14);
-  --on-accent:     #0b0f16;
-
-  --spot:        #ff5fa2;
-  --spot-soft:   rgba(255, 95, 162, 0.22);
-
-  --danger:      #ff7b86;  --danger-soft: rgba(255, 123, 134, 0.18);
-  --warn:        #ffb454;  --warn-soft:   rgba(255, 180, 84, 0.16);
-  --ok:          #4fd39a;  --ok-soft:     rgba(79, 211, 154, 0.16);
-  --on-danger:   #0b0f16;
-
-  --shadow-control: 2px 2px 0 var(--spot);
-  --shadow-panel:   4px 4px 0 var(--accent);
-  --shadow-pop:     0 8px 24px rgba(0, 0, 0, 0.36);
-  --shadow-modal:   0 24px 64px rgba(0, 0, 0, 0.44);
+  --shadow-pop:   0 8px 24px rgba(0,0,0,.36);
+  --shadow-modal: 0 24px 64px rgba(0,0,0,.44);
 } }
 [data-theme="dark"] { /* same values as the media block */ }
 ```
 
 **Rules**
 
-- Ink is text and the primary button. Cobalt is the action/selection accent and links are always underlined (`text-decoration-color` cobalt at 45%, full cobalt on hover); colour is not what marks a link, the underline is.
-- The pink spot is decorative punctuation only: the 8px square before a kicker, `mark` background, the offset shadow under a primary button or lead panel. Never encode status with pink and never set small paragraphs in it — pink on the page is 2.6:1.
-- Status colour appears as tinted badges, a 4px row edge, 2–3px rules, or inline text. Never as a filled block behind paragraphs (danger button excepted).
-- Body text on `--page` and `--surface` meets WCAG AA: on `--page` light ink 16.3:1, ink-soft 7.2:1, accent 5.5:1, danger 5.1:1, warn 5.4:1, ok 5.0:1 (higher on `--surface`); dark ink 17.5:1, ink-soft 9.6:1, accent 7.1:1, danger 7.7:1, warn 10.9:1, ok 10.2:1. `--ink-soft` is the floor for readable text; `--ink-faint` (3.9:1 light, 7:1 dark) is metadata and non-essential text only.
-- Dark mode lifts chromatic values; never reuse light values on dark. Cobalt shifts from `#2b4bff` to `#6b9bff`; statuses lighten.
-- No gradients. Two inks plus statuses is the whole palette.
+- Vermilion is the action colour: primary button, links, focus, active rules. Links are always underlined (`text-decoration-color` accent at 45%, full on hover); colour is not what marks a link, the underline is.
+- Selected state (chip, segment, current step) is an ink fill with `--page` text, so selection never reads as a status.
+- Status colour appears as tinted badges, a 4px or 6px panel edge (never down list rows), 2–3px rules or inline text. Never as a filled block behind paragraphs (danger button excepted). `--ask` marks questions and pending decisions; a removed or inactive item uses `--ink-faint`.
+- Text on `--page` meets WCAG AA: ink, ink-soft, accent, danger, warn, ok and ask are all at least 4.5:1 in both themes. `--ink-soft` is the floor for readable text; `--ink-faint` is metadata and non-essential text only.
+- Dark mode lifts chromatic values; never reuse light values on dark. Vermilion shifts from `#b83b12` to `#ff8559`; statuses lighten.
+- No gradients. Ink, one action hue, three statuses and `--ask` are the whole palette.
 
 ---
 
 ## 3. Typography
 
-Three families in one Google Fonts request, the same in both themes. Bricolage Grotesque carries display headings and stats (700), Inter Tight carries body, labels, buttons, and UI (400/500/600), JetBrains Mono carries kickers, code, and meta (400/500/600).
+Two families in one Google Fonts request, the same in both themes. Archivo carries headings, stats (700), body, labels, buttons and UI (400/500/600) at normal width. Spline Sans Mono carries kickers, code and meta (400/500/600).
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 ```
 
 ```css
 :root {
-  --display: "Bricolage Grotesque", "Inter Tight", system-ui, sans-serif;
-  --display-weight: 700; --h1-track: -0.03em; --h2-track: -0.025em;
-  --sans:    "Inter Tight", "Inter", "Segoe UI", -apple-system, system-ui, sans-serif;
-  --mono:    "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --display: Archivo, "Segoe UI", system-ui, sans-serif;
+  --display-weight: 700; --h1-track: -0.02em; --h2-track: -0.015em;
+  --sans:    Archivo, "Segoe UI", system-ui, sans-serif;
+  --mono:    "Spline Sans Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 }
 body { font-kerning: normal; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 code, pre { font-variant-ligatures: none; }
@@ -468,8 +433,8 @@ code, pre { font-variant-ligatures: none; }
 
 | Role | Face | Size / Line | Weight | Tracking | Use |
 |---|---|---|---|---|---|
-| `h1` | display | 36 / 1.1 | 700 | -0.03em | One per page or view |
-| `h2` | display | 26 / 1.18 | 700 | -0.025em | Section, view title |
+| `h1` | display | 36 / 1.1 | 700 | -0.02em | One per page or view |
+| `h2` | display | 26 / 1.18 | 700 | -0.015em | Section, view title |
 | `h3` | sans | 17.5 / 1.35 | 600 | -0.01em | Card title, subsection, modal title |
 | `body-lg` | sans | 17 / 1.65 | 400 | 0 | Long-form reading: reports, plans, explainers |
 | `body` | sans | 15 / 1.55 | 400 | 0 | UI text, tools, editors, short paragraphs |
@@ -477,13 +442,13 @@ code, pre { font-variant-ligatures: none; }
 | `label` | sans | 12.5 / 1.3 | 500 | 0 | Sentence case labels, stat captions, badges (11.5–12px) |
 | `kicker` | mono | 10 / 1.25 | 500 | 0.1em | Uppercase print kicker/eyebrow: at most one per header or section, 8px below |
 | `code` | mono | 13 / 1.55 | 400 | 0 | Inline and block code |
-| `stat` | display | 30 / 1 | 700 | -0.03em | Numbers in stat tiles and hero stats |
+| `stat` | display | 30 / 1 | 700 | -0.02em | Numbers in stat tiles and hero stats |
 
 **Rules**
 
-- Bricolage Grotesque (display, 700) is used in both themes; headings and stats are the only 700 text. Inter Tight body and labels never exceed 600. Headings bind weight and tracking to `--display-weight`, `--h1-track`, and `--h2-track` so a theme override can shift them without touching each rule.
+- Headings and stats are the only 700 text; body and labels never exceed 600. Headings bind weight and tracking to `--display-weight`, `--h1-track` and `--h2-track` so a theme override can shift them without touching each rule.
 - Headings tighten as they grow. Display headings use the tight negative tracking above; body text is never letter-spaced.
-- **Sentence case everywhere, with one exception:** the mono uppercase kicker (`kicker` role, 0.1em tracking, preceded by an 8px pink square). Use it once per header or major section for ticket IDs, verdict labels, or categories — not on every label, table header, or button.
+- **Sentence case everywhere, with one exception:** the mono uppercase kicker (`kicker` role, 0.1em tracking, preceded by an 8px accent square). Use it once per header or major section for ticket IDs, verdict labels, or categories — not on every label, table header, or button.
 - Kickers are the only uppercase text in the system. Badges, chips, table headers, and labels stay sentence case.
 - Numbers in tables, stats, and timelines use `font-variant-numeric: tabular-nums`.
 - Real quotes and dashes in prose. No exclamation marks.
@@ -533,7 +498,7 @@ Base unit 4px, prefer 8.
 | Toast | Same | Full width above the bottom safe area |
 | Two-column form | One column | Same |
 
-**Images.** Frames at `--radius-xl` (10px) with a 2px `--rule-strong` edge, scaling within the grid cell. `object-fit: cover` for photos, `contain` for screenshots and diagrams. Diagrams are inline SVG, never bitmaps.
+**Images.** Frames at `--radius-xl` (2px) with a 2px `--rule-strong` edge, scaling within the grid cell. `object-fit: cover` for photos, `contain` for screenshots and diagrams. Diagrams are inline SVG, never bitmaps.
 
 ---
 
@@ -541,26 +506,22 @@ Base unit 4px, prefer 8.
 
 ```css
 :root {
-  --radius-sm:   4px;    /* marks, inline code, tag interiors */
-  --radius-md:   6px;    /* badges, chips */
-  --radius-lg:   8px;    /* buttons, inputs, code blocks, small panels */
-  --radius-xl:   10px;   /* cards, details, tables, stat strips */
-  --radius-2xl:  12px;   /* modals, large sheets */
+  --radius-sm: 2px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 2px;
   --radius-full: 9999px; /* dots, toggles, progress tracks only */
 }
 ```
 
-Rounded squares are the signature: chips and badges at `md` (6px), buttons and inputs at `lg` (8px), cards and lead panels at `xl` (10px), marks and inline code at `sm` (4px). Nested radii shrink: a card at `xl` holds controls at `lg` or `md` and code/marks at `sm`. Never use `--radius-full` on chips, badges, or buttons.
+Every corner is 2px: controls, badges, panels, marks and code. The five radius tokens keep their names so a later change is one edit. Never use `--radius-full` on chips, badges or buttons.
 
 | Level | Surface | Border | Shadow | Use |
 |---|---|---|---|---|
 | 0 | `--page` | none | none | Canvas |
 | 1 | `--page` | 2px `--rule-strong` top/bottom rule | none | Editorial section, table shell, timeline |
-| 2 | `--surface` | 2px `--rule-strong` (cards, lead panels); 1.5px `--rule-strong` (inputs, secondary buttons) | none; lead panel or hero card may take `--shadow-panel` (4px 4px 0 accent) | Cards, inputs, details, tabs |
+| 2 | `--surface` | 2px `--rule-strong` (cards, lead panels); 1.5px `--rule-strong` (inputs, secondary buttons) | none; a lead panel may take a 6px `--accent` top edge | Cards, inputs, details, tabs |
 | 3 | `--surface` | 2px `--rule-strong` | `--shadow-pop` (soft, blurred) | Popover, dropdown, toast |
 | 4 | `--surface` | 2px `--rule-strong` | `--shadow-modal` (soft, blurred) + backdrop `rgba(0,0,0,.5)` | Modal |
 
-**Hard offset shadows.** `--shadow-control` (`2px 2px 0` spot pink) sits under primary buttons. `--shadow-panel` (`4px 4px 0` cobalt) sits under a lead panel or feature card — one or two per view, never on every card. Offset shadows have zero blur and zero spread; a pressed primary button shifts `translate(1px, 1px)` and drops to `1px 1px 0`. Soft blurred shadows exist only for popovers and modals. No glassmorphism and no `backdrop-filter` except the modal backdrop. Sticky bars are opaque `--page` with a 2px `--rule-strong` bottom edge.
+**No offset shadows.** A pressed primary button shifts `translate(1px, 1px)`. Soft blurred shadows exist only for popovers and modals. No glassmorphism and no `backdrop-filter` except the modal backdrop. Sticky bars are opaque `--page` with a 2px `--rule-strong` bottom edge.
 
 ---
 
@@ -579,7 +540,7 @@ Rounded squares are the signature: chips and badges at `md` (6px), buttons and i
 
 | Interaction | Recipe |
 |---|---|
-| Press (primary) | `translate(1px, 1px)` + shadow shrinks, `--dur-fast` |
+| Press (primary) | `translate(1px, 1px)` + `--accent-active` fill, `--dur-fast` |
 | Focus | Ring appears at `--dur-fast` |
 | Chip select | Background/border/colour at `--dur-fast`, no bounce |
 | Popover, dropdown | `opacity 0→1` + `translateY(-4px→0)`, `--dur-base --ease-out` |
@@ -598,53 +559,53 @@ States documented: default, active or pressed, focus, disabled, and error where 
 ### Kicker / eyebrow
 
 - Mono 10px, weight 500, line-height 1.25, tracked `0.1em`, uppercase, `--ink-soft`, `8px` bottom margin; optional accent colour for the current view.
-- Preceded by an 8px square in `--spot` (radius 2px) with a `xs` gap. At most one per header or section.
+- Preceded by an 8px square in `--accent` with a `xs` gap. At most one per header or section.
 - Carries ticket IDs, verdict labels, or categories. Never every label.
 
 ### Button
 
 | Variant | Background | Text | Border | Shadow | Active |
 |---|---|---|---|---|---|
-| Primary | `--ink` | `--on-accent` | `--ink` | `--shadow-control` | translate 1px, shadow `1px 1px 0` |
+| Primary | `--accent` | `--on-accent` | `--accent` | none | translate 1px, `--accent-active` |
 | Secondary | transparent | `--ink` | 1.5px `--rule-strong` | none | `--well` |
 | Ghost | transparent | `--ink-soft` | none | none | `--well`, text `--ink` |
 | Danger | `--danger` | `--on-danger` | none | none | darken 8% |
 
 - Heights `sm` 28, `md` 36, `lg` 44. Horizontal padding `sm` / `md` / `lg`. Icon-only buttons are square.
-- `body` family at 14–15px, weight 500; radius `--radius-lg` (8px). Never pill.
+- `body` family at 14–15px, weight 500; radius `--radius-lg` (2px). Never pill.
 - Focus: `outline: 2px solid var(--accent); outline-offset: 2px`. Never remove.
 - Disabled: `opacity: .5`, no pointer.
 - Loading: swap label for a 16px spinner, preserve width.
 
 ### Input
 
-- Height 36, padding `0 sm`, `--surface`, `1.5px --rule-strong`, radius `--radius-lg` (8px), `body`.
+- Height 36, padding `0 sm`, `--surface`, `1.5px --rule-strong`, radius `--radius-lg` (2px), `body`.
 - Focus: border `--accent`, `box-shadow: 0 0 0 3px var(--accent-soft)`.
 - Error: border `--danger`, helper in `body-sm` `--danger` below.
 - Label above in `label` role, `--ink-soft`. Placeholder `--ink-faint`.
 
 ### Card
 
-- `--surface`, 2px `--rule-strong`, radius `--radius-xl` (10px), padding `20px 24px`.
-- A **lead card** may add `--shadow-panel` (`4px 4px 0 var(--accent)`); interior cards and repeated list cards carry no shadow.
+- `--surface`, 2px `--rule-strong`, radius `--radius-xl` (2px), padding `20px 24px`.
+- A **lead card** may add a 6px `--accent` top edge; repeated list cards stay plain.
 - Header row: `h3` plus optional action, then `md` gap.
 - Use a card only when a rule and whitespace would not group the content.
 
 ### Badge
 
-- Rounded square: `label` role at 11.5–12px, weight 600, sentence case, radius `--radius-md` (6px), padding `3px 8px`, border `1.5px solid var(--ink)`, background a soft semantic tint, text `--ink`.
-- One class sets the tint: `--danger-soft` blocking, `--warn-soft` at risk, `--ok-soft` done, `--accent-soft` info or question, `--well` neutral. Text stays ink so the label always reads; meaning is never colour alone.
+- `label` role at 11.5–12px, weight 600, sentence case, radius `--radius-md` (2px), padding `3px 8px`, border `1.5px solid var(--ink)`, background a soft semantic tint, text `--ink`.
+- One class sets the tint: `--danger-soft` blocking, `--warn-soft` at risk, `--ok-soft` done, `--accent-soft` info, `--ask-soft` question, `--well` neutral. Text stays ink so the label always reads; meaning is never colour alone.
 - Standalone status text (not a badge) uses `--danger`, `--warn`, `--ok` at body sizes only.
 
 ### Mark and highlight
 
-- `<mark>`: `--spot-soft` background, `--ink` text, radius 4px, 0 4px horizontal padding. One marked phrase per section at most.
+- `<mark>`: `--accent-soft` background, `--ink` text, radius 2px, 0 4px horizontal padding. One marked phrase per section at most.
 - It highlights the sentence the page exists to deliver; it is not for every em term.
 
 ### Chip (filter, toggle)
 
-- Rounded square, height 28, radius `--radius-md` (6px), `label` role, transparent background, `1.5px --rule-strong` border, `--ink` text, padding `0 sm`, trailing count in mono 10.5px at 72% opacity. A leading 8px dot in a semantic hue when it filters by status.
-- Selected (`aria-pressed="true"`): `--accent` fill, `--accent` border, `--on-accent` text, weight 600. Never a tinted pill.
+- Height 28, radius `--radius-md` (2px), `label` role, transparent background, `1.5px --rule-strong` border, `--ink` text, padding `0 sm`, trailing count in mono 10.5px at 72% opacity. A leading 8px dot in a semantic hue when it filters by status.
+- Selected (`aria-pressed="true"`): `--ink` fill, `--ink` border, `--page` text, weight 600. Never a tinted pill.
 - One row of chips above the content they filter, with a live "Showing n of m" line under it.
 
 ### Tab bar
@@ -658,7 +619,7 @@ States documented: default, active or pressed, focus, disabled, and error where 
 ### Rail (Sidebar shell only)
 
 - Rail 220px, `--surface`, right 1px `--rule`, sticky full height. Title in `h3`, metadata in `body-sm` `--ink-faint`.
-- Nav item height 34, padding `7px sm`, radius `--radius-lg` (8px), `body`, `--ink-soft`, same dot and count as a tab.
+- Nav item height 34, padding `7px sm`, radius `--radius-lg` (2px), `body`, `--ink-soft`, same dot and count as a tab.
 - Active: `--accent-soft` background, `--ink` text, weight 600, 3px `--accent` left edge.
 - Below `lg`, the rail becomes a horizontal chip strip pinned to the top.
 
@@ -671,12 +632,12 @@ States documented: default, active or pressed, focus, disabled, and error where 
 
 ### TL;DR
 
-- `--surface`, 2px `--rule-strong` border with a 6px `--accent` left edge, radius `0 10px 10px 0`, padding `16px 20px`, `body-lg`. Full width of its container; a narrower TL;DR above full-width content reads as a layout mistake, not restraint. One paragraph.
+- `--surface`, 2px `--rule-strong` border with a 6px `--accent` left edge, radius `0 2px 2px 0`, padding `16px 20px`, `body-lg`. Full width of its container; a narrower TL;DR above full-width content reads as a layout mistake, not restraint. One paragraph.
 - For pages whose answer is a conclusion in prose: incidents, status reports, plans, audits. Other pages carry the answer in their own header form (a PR head with a verdict badge, an explainer's one-sentence summary).
 
 ### Stat strip
 
-- Grid of tiles with 1px `--rule` gaps inside a 2px `--rule-strong` frame at `--radius-xl` (10px); tiles `--surface`, padding `14px 16px`.
+- Grid of tiles with 1px `--rule` gaps inside a 2px `--rule-strong` frame at `--radius-xl` (2px); tiles `--surface`, padding `14px 16px`.
 - Number in `stat` (30px display face), label in `label` `--ink-soft` beneath, optional delta in `body-sm` semantic colour. The key tile may take `--accent-soft` tint.
 - Three to six tiles. More is a table.
 - Only for real numbers the reader acts on: status metrics, a plan's target and phase counts, audit totals. If filling the tiles needs an invented number, drop the strip.
@@ -687,26 +648,26 @@ States documented: default, active or pressed, focus, disabled, and error where 
 
 ### Code block
 
-- `--well`, 1.5px `--rule-strong` border, radius `--radius-lg` (8px), padding `14px 16px`, `code` role, ligatures off, `overflow-x: auto`. Copy button top-right in `body-sm` (secondary button, height 28).
-- Inline `code`: `--well`, radius `--radius-sm` (4px), padding `2px 5px`, mono 12.5–13px.
+- `--well`, 1.5px `--rule-strong` border, radius `--radius-lg` (2px), padding `14px 16px`, `code` role, ligatures off, `overflow-x: auto`. Copy button top-right in `body-sm` (secondary button, height 28).
+- Inline `code`: `--well`, radius `--radius-sm` (2px), padding `2px 5px`, mono 12.5–13px.
 
 ### Details
 
-- `--surface`, 2px `--rule-strong`, radius `--radius-xl` (10px), `overflow: hidden`; summary in `body` weight 600 with a visible 6px chevron that rotates 90° when open.
+- `--surface`, 2px `--rule-strong`, radius `--radius-xl` (2px), `overflow: hidden`; summary in `body` weight 600 with a visible 6px chevron that rotates 90° when open.
 - Closed by default for appendices, logs, full code.
 
 ### Callout / note
 
-- 4px `--warn` left edge (or `--accent` for informational), 8% `--warning-soft` or `--accent-soft` background, radius `0 10px 10px 0`, padding `12px 16px`. Holds the caveat or weak claim up front.
+- 4px `--warn` left edge (or `--accent` for informational), 8% `--warning-soft` or `--accent-soft` background, radius `0 2px 2px 0`, padding `12px 16px`. Holds the caveat or weak claim up front.
 
 ### Modal
 
-- Max width 480 dialog, 720 form, 960 content. Radius `--radius-2xl` (12px), 2px `--rule-strong`, padding `lg`, level-4 elevation.
+- Max width 480 dialog, 720 form, 960 content. Radius `--radius-2xl` (2px), 2px `--rule-strong`, padding `lg`, level-4 elevation.
 - Title `h3`, close as ghost button top-right, actions right-aligned in footer with `xs` gap.
 
 ### Toast
 
-- Bottom-right, width 360, `--surface`, 2px `--rule-strong`, radius `--radius-lg` (8px), padding `md`, level-3 elevation. Left 4px semantic edge. Auto-dismiss 5s, pause on hover.
+- Bottom-right, width 360, `--surface`, 2px `--rule-strong`, radius `--radius-lg` (2px), padding `md`, level-3 elevation. Left 4px semantic edge. Auto-dismiss 5s, pause on hover.
 
 ### Empty state
 
@@ -724,8 +685,8 @@ States documented: default, active or pressed, focus, disabled, and error where 
 
 ## 9. Accessibility
 
-- Contrast AA everywhere (light ink 16.3:1, ink-soft 7.2:1; dark ink 17.5:1, ink-soft 9.6:1; semantic colours ≥5:1 on the page, ≥7.5:1 on slate). AAA for body text where feasible.
-- The pink spot is decorative only: never use it for essential text or as the sole status cue on the page.
+- Contrast AA everywhere for readable text, in both themes. AAA for body text where feasible.
+- `--accent` and `--danger` are close in hue: a blocking state always carries its word or glyph.
 - Every interactive element has a visible focus ring (`2px solid var(--accent)`, offset 2). Keyboard order matches visual order.
 - Hit targets minimum 40×40 on touch, 32×32 on pointer.
 - Colour never the sole carrier of meaning. Pair with text or a glyph.
@@ -756,15 +717,14 @@ export default {
         rule: { DEFAULT: 'var(--rule)', strong: 'var(--rule-strong)' },
         ink: { DEFAULT: 'var(--ink)', soft: 'var(--ink-soft)', faint: 'var(--ink-faint)' },
         accent: { DEFAULT: 'var(--accent)', active: 'var(--accent-active)', soft: 'var(--accent-soft)', on: 'var(--on-accent)' },
-        spot: { DEFAULT: 'var(--spot)', soft: 'var(--spot-soft)' },
+        ask: { DEFAULT: 'var(--ask)', soft: 'var(--ask-soft)' },
         danger: { DEFAULT: 'var(--danger)', soft: 'var(--danger-soft)', on: 'var(--on-danger)' },
         warn: { DEFAULT: 'var(--warn)', soft: 'var(--warn-soft)' },
         ok: { DEFAULT: 'var(--ok)', soft: 'var(--ok-soft)' },
       },
-      borderRadius: { sm: '4px', md: '6px', lg: '8px', xl: '10px', '2xl': '12px' },
+      borderRadius: { sm: '2px', md: '2px', lg: '2px', xl: '2px', '2xl': '2px' },
       fontFamily: { display: 'var(--display)', sans: 'var(--sans)', mono: 'var(--mono)' },
       boxShadow: {
-        control: 'var(--shadow-control)', panel: 'var(--shadow-panel)',
         pop: 'var(--shadow-pop)', modal: 'var(--shadow-modal)',
       },
       transitionTimingFunction: { out: 'var(--ease-out)' },
@@ -780,16 +740,16 @@ export default {
 
 | Do | Don't |
 |---|---|
-| Near-white page, ink rules, cobalt and pink spots | Generic ivory plus terracotta, or gradient heroes |
-| Ink for primary action and prose; cobalt for links, focus, selection, active rules | A third action hue, indigo/violet, or teal |
-| Rounded squares: 4 / 6 / 8 / 10 radii on controls, badges, panels | Pill chips, pill badges, pill buttons |
+| Near-white page, ink rules, vermilion action | Generic ivory plus terracotta, or gradient heroes |
+| Vermilion for primary action, links and focus; ink for selection and prose | A second action hue |
+| 2px corners on controls, badges, panels | Pill chips, pill badges, pill buttons |
 | 2px `--rule-strong` section and table rules | Hairline-everything or double hairline borders |
-| Hard offset shadows on primary buttons and at most a lead panel | Soft blurred shadows on cards, or an offset shadow on every card |
-| Bricolage Grotesque display, Inter Tight body, JetBrains Mono code | Mixing in a second display face or mono body text |
-| Inter Tight prose and labels; mono only for kickers, code, counts | Geist-style tracked uppercase on every label |
+| Flat surfaces separated by rules and space | Offset shadows, or soft blurred shadows on cards |
+| Archivo for display and text, Spline Sans Mono for code | A third face, or mono body text |
+| Mono only for kickers, code, counts | Tracked uppercase on every label |
 | One mono uppercase kicker per header or section | Uppercase table headers, badges, buttons, or eyebrows everywhere |
-| Pink spot as punctuation: kicker square, mark, button shadow | Pink as status colour, paragraph colour, or sole meaning |
-| Tinted rounded-square badges with ink text and ink outline | Filled semantic blocks behind text (danger button excepted) |
+| Violet only for questions and decisions | Violet as decoration or a second accent |
+| Tinted badges with ink text and ink outline | Filled semantic blocks behind text (danger button excepted) |
 | Sentence case labels in `--ink-soft` | Title Case Everywhere |
 | Tighten display tracking | Letter-space body text |
 | Vary composition, lead element, and interaction per page type | The same header + chips + single column for every artifact |
@@ -816,17 +776,17 @@ Principles and patterns were adapted from these. Tokens, type, and palette are o
 - [duyet/codex-claude-plugins good-html](https://github.com/duyet/codex-claude-plugins/blob/master/good-html/SKILL.md). Radio-state tabs, review checklist structure.
 - [ChatPRD, How I AI](https://www.chatprd.ai/how-i-ai/claude-code-anthropic-thariq-shihipar-on-replacing-markdown-with-html). Brainstorm → plan → micro-app chain, verification per step, micro-app recovery patterns, living design system from a repo.
 - [getdesign.md](https://getdesign.md) DESIGN.md files for x.ai, The Verge, Sentry, OpenCode, Notion, ClickHouse. File format only: YAML token front matter, overview with key characteristics, whitespace philosophy, collapsing strategy, iteration guide, known gaps.
-- [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) DESIGN.md files for Vercel and Linear (2026-10 refresh): monochrome ink as the action color, Geist, 600-weight headings with tight negative tracking, hairline-and-luminance depth, the dark surface ladder. Their restrained monochrome direction was the previous "Ink" system, retired in December 2026 for feeling dry and interchangeable.
+- [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) DESIGN.md files for Vercel and Linear (2026-10 refresh): monochrome ink as the action color, Geist, 600-weight headings with tight negative tracking, hairline-and-luminance depth, the dark surface ladder. Their restrained monochrome direction was the "Ink" system, retired in December 2026 for feeling dry and interchangeable.
 - [anthropics/skills frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md). Its list of generic AI looks retired tracked uppercase labels and named cream-plus-terracotta as a cliché.
 - [html-effectiveness examples](https://thariqs.github.io/html-effectiveness/), Thariq Shihipar. Twenty example artifacts, one palette, twenty different structures. The model for §17: each page type gets its own header and leads with its own element. Structure only; their palette isn't ours.
-- Risograph print and broadsheet editorial conventions: two-ink spot colour, heavy rules, rounded-square labels, bold grotesque display headlines, and hard offset shadows. Lifted as visual grammar, not as a third-party spec.
+- The user's ec-app branch status page (December 2026): the source of the Clean sheet palette, type and corners.
 
 ## 22. Iteration guide
 
 1. **One component at a time.** Change its front-matter entry and its prose together. Every property must reference an existing token.
 2. **Variants are separate entries.** `-active`, `-focused`, `-error`, `-disabled` get their own keys.
 3. **Tokens, not hex.** In this file and in generated code, reference `{colors.x}` or `--x`. A raw hex outside §2 and the §18.1 base block is a bug.
-4. **Chromatic budget is fixed.** Ink, cobalt accent, one decorative pink spot, three semantics. Adding a new hue is a different system, not an addition.
+4. **Chromatic budget is fixed.** Ink, one vermilion accent, three statuses and `--ask`. Adding a new hue is a different system, not an addition.
 5. **Section numbers are stable.** AGENTS.md and the `html-artifacts` skill cite §13, §15, §17, §18, §20 by number, in this file and in `html-artifacts/references/design-artifacts.md`. Add at the end or as subsections; never renumber.
 6. **Page types, starters, dynamic recipes, checklist, and `check.mjs` move together.** A type added to §17 needs a starter (or a named example) in §18.3 and a lead-element rule in `html-artifacts/scripts/check.mjs`. Anything §20 marks ✓auto must be checked by the script. A token change here must be mirrored in the §18.1 base block.
 7. **Re-render after touching the base block or a starter.** Run `node ~/.agents/skills/html-artifacts/scripts/check.mjs <file> --out <dir>`. It frames the page in 400 and 1440 px iframes (Chromium clamps real windows to about 500 px), checks light and dark and every view with `<details>` open, and saves screenshots.
@@ -835,5 +795,5 @@ Principles and patterns were adapted from these. Tokens, type, and palette are o
 
 - Print styles are not specified. Artifacts saved to PDF need `@media print` rules that show all views stacked and hide the rail.
 - No shared glyph sheet. Chevron, check, warning, and external-link glyphs are redrawn per artifact.
-- Fonts depend on one external request for three families. An air-gapped reader sees the fallback stacks (Inter Tight or Segoe UI, JetBrains Mono or Consolas), close but not identical to the Google faces.
-- Bricolage Grotesque is the display face in both themes, so headline line breaks stay consistent between light and dark.
+- Fonts depend on one external request for two families. An air-gapped reader sees the fallback stacks (Segoe UI, Consolas), close but not identical to the Google faces.
+- Archivo has a width axis that the system does not use; headings stay at normal width.

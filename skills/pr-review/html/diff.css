@@ -1,5 +1,5 @@
 /* Diff table for renderer.js. Uses the page's DESIGN.md tokens; define them in the page's :root. */
-.diff-wrap { overflow-x: auto; border: 2px solid var(--rule-strong); border-radius: 10px; background: var(--surface); }
+.diff-wrap { overflow-x: auto; border: 2px solid var(--rule-strong); border-radius: 2px; background: var(--surface); }
 .diff-table { width: 100%; border-collapse: collapse; font: 12.5px/20px var(--mono); font-variant-ligatures: none; tab-size: 4; }
 .diff-table td { vertical-align: top; white-space: pre; }
 .diff-ln { width: 44px; min-width: 44px; text-align: right; padding: 0 8px 0 0; color: var(--ink-faint); background: var(--well); user-select: none; font-variant-numeric: tabular-nums; }

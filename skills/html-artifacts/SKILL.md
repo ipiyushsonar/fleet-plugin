@@ -25,32 +25,33 @@ Read these before drafting. Where anything below or in `references/` disagrees, 
    - §19 workflow
    - §20 review checklist
 
-`design-artifacts.md` is about 630 lines. Don't read it whole; read the ranges you need (run `Grep '^##' ` on it if the numbers have drifted):
+`design-artifacts.md` is about 680 lines. Don't read it whole; read the ranges you need (run `Grep '^##' ` on it if the numbers have drifted):
 
 | Need | Lines |
 |---|---|
-| §14 universal requirements | 40–75 |
-| §16 structural patterns (incl. filter chips) and §16.1 dynamic recipes | 96–141 |
-| §17 page types and §17.1 composition variants | 142–185 |
-| §18.1 base block (always) | 190–403 |
-| §18.3 starter for your page type | 428–623 |
-| §20 review checklist | 638–661 |
+| §14 universal requirements | 41–75 |
+| §16 structural patterns (incl. filter chips) and §16.1 dynamic recipes | 97–157 |
+| §17 page types and §17.1 composition variants | 159–201 |
+| §18.1 base block (always) | 207–418 |
+| §18.3 starter for your page type | 444–638 |
+| §20 review checklist | 654–677 |
 
 Non-negotiables from those sections:
-- One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Bricolage Grotesque, Inter Tight, JetBrains Mono).
+- One file, with zero external scripts. The only external request is the Google Fonts stylesheet (Archivo, Spline Sans Mono).
 - Pick the page type first (§17), then a composition variant (§17.1), and declare the type: `<meta name="page-type" content="…">`.
 - Build the type's lead element first, and put it directly after the header.
 - Tabs only for 2–6 genuinely separate views. Stat tiles are never default furniture: add a strip only when three or more real numbers are themselves the answer; otherwise leave it out.
 - Detailed, intuitive, and interactive by default (§14.4, §14.11, §16.1): every main claim gets its own interactive visual in the first version, with the full evidence one click away. `check.mjs` operates the page and fails it below the minimum: 4 for plans and audits, 3 for explorations, explainers, incidents and status reports, 2 for PR writeups and decks, 1 for reviews, prototypes, diagrams and editors. The minimum is a floor, not the target. A table, a filter row or `<details>` doesn't count as a visual. Controls say what they do.
-- Start visuals from [references/visual-parts.html](references/visual-parts.html): 27 ready-made parts and three layouts: charts, heatmap, scatter, treemap, flow, graph, sequence, timeline, schedule, scorecard, radar and estimator, plus software delivery (CI pipeline, build history, flaky tests, test pyramid, requirement coverage, branches, environments), each part drawn from a plain table. Copy the figures, then run `scripts/add-parts.mjs <page.html>` to inline their CSS and script. Vary them: no part more than twice on a page, and not the same set as the last artifact. **List the claims and collect the data each visual needs before writing the page.** Never invent numbers to fill a chart; use a graph, stepper or matrix when there are none.
+- Start visuals from [references/visual-parts.html](references/visual-parts.html): 28 ready-made parts and three layouts: an item list whose layout follows the content (§16.2), charts, heatmap, scatter, treemap, flow, graph, sequence, timeline, schedule, scorecard, radar and estimator, plus software delivery (CI pipeline, build history, flaky tests, test pyramid, requirement coverage, branches, environments), each part drawn from a plain table. Copy the figures, then run `scripts/add-parts.mjs <page.html>` to inline their CSS and script. Vary them: no part more than twice on a page, and not the same set as the last artifact. **List the claims and collect the data each visual needs before writing the page.** Never invent numbers to fill a chart; use a graph, stepper or matrix when there are none.
 - The ponytail rules ("shortest diff", "skip it", "fewest files") don't apply to an artifact's content or visuals.
 - Vary the skeleton, not just the words: two artifacts of the same type should not share a variant unless the content forces it.
 - Prose runs full width (no `ch` cap).
 - `class="long"` only on code tokens over about 20 characters. On shorter code it makes the checker fail with "short code split across lines".
-- Riso × Pressroom identity: ink prose, cobalt action/selection/links, a pink print spot as decoration only (kicker square, mark, primary-button offset shadow), three status hues (danger, warn, ok) as tinted rounded-square badges, 4px edges, or inline text. 2px ink rules, hard offset shadows on primary buttons and at most one or two lead panels. Type is Bricolage Grotesque display, Inter Tight body, JetBrains Mono code.
-- Rounded squares, not pills: chips/badges 6px, buttons/inputs 8px, cards 10px, marks/code 4px. Pills only for dots, toggles, progress tracks.
-- Sentence-case labels; the mono uppercase kicker (preceded by an 8px pink square) is the one exception, once per header or section. No emoji, gradients, glass, violet, or a fourth hue.
-- Light (Broadsheet near-white page) and dark (Night slate) themes.
+- Clean sheet identity: ink prose and ink-fill selection, vermilion action/links, three status hues (danger, warn, ok) plus violet for open questions, as tinted badges, edges or inline text. 2px ink rules, no offset shadows. Archivo at normal width, Spline Sans Mono for code.
+- Lay a list of items out by its content (§16.2: margin, split, timeline, columns, boxed) with the `items` part, which lets the reader switch. Frames go only where the content asks for them.
+- 2px corners everywhere. Pills only for dots, toggles, progress tracks.
+- Sentence-case labels; the mono uppercase kicker (preceded by an 8px accent square) is the one exception, once per header or section. No emoji, gradients, glass, or a hue outside DESIGN.md §2.
+- Light (near-white sheet) and dark (Night slate) themes.
 - No `<link rel="icon">`: the artifact server injects its own favicon when serving the page.
 - No horizontal scroll at 400px.
 - Editors export their state (copy as JSON, markdown, or prompt).

@@ -4,6 +4,7 @@
      2026-10-29 refresh (retired 2026-12-19): teal and Inter replaced by the monochrome "Ink" palette and Geist.
      2026-12-19 rework: Riso x Pressroom replaces Ink — Broadsheet/Night canvases, cobalt and a pink print spot, rounded squares, 2px rules, hard offset shadows. §17.1 adds composition variants and §16.1 dynamic recipes so artifacts stop sharing one static skeleton.
      2026-12-19 (2): Broadsheet page moved from warm paper to near-white (#f7f7f5, surface #ffffff); type moved to Riso faces — Bricolage Grotesque display, Inter Tight body, JetBrains Mono mono in both themes; stat strips are no longer a page-type default — use only when 3+ real numbers are the answer.
+     2026-12-27: Clean sheet replaces Riso — Archivo and Spline Sans Mono, vermilion action, --ask for questions, 2px corners, no offset shadows.
      2026-12-23: interactive visuals have a minimum per page type (§14.11), check.mjs operates the page to count them, and visual-parts.html holds ready-made ones. -->
 
 # Artifacts
@@ -45,7 +46,7 @@ Stay in markdown for short conversational replies, code-only output, terminal in
 4. **Short on the surface, detailed underneath.** What's visible on load is about two screens at 1440×900. The full detail is still in the page, one click away: closed `<details>` for logs, full code and appendices, expandable rows, hover or click detail on diagram nodes and chart marks. Collapse rather than cut evidence, and don't hide it behind tabs. "Short" means little prose: the visuals stay open and visible.
 5. **Answer first, in the type's form.** A PR head with the verdict, an incident head with duration and impact, a question and a recommendation. A TL;DR paragraph where the type calls for one (§17), not on every page.
 6. **Mobile-responsive.** Viewport meta tag. Grids collapse to one column under 720px. Nothing overflows horizontally at 400px.
-7. **Same identity, different structure.** §2 colours, §3 type, rounded squares, cobalt action, ink prose, colour only for meaning, light and dark themes. Every artifact looks like the same family; no two page types share a shape, and no two artifacts of the same type share a variant if a different one fits (§17.1).
+7. **Same identity, different structure.** §2 colours, §3 type, 2px corners, vermilion action, ink prose, colour only for meaning, light and dark themes. Every artifact looks like the same family; no two page types share a shape, and no two artifacts of the same type share a variant if a different one fits (§17.1).
 8. **Round-trips.** Anything editable has an export: "Copy as JSON", "Copy as markdown", "Copy as prompt". Without the copy step an editor is a demo.
 9. **Reduced motion honoured.**
 10. **Favicon.** Don't add a `<link rel="icon">`. The artifact server (artifacts-box) injects its own favicon into every HTML page it serves that has none, so all hosted artifacts share one icon.
@@ -103,28 +104,28 @@ Native or CSS-only first. JS only for clipboard, live parameter binding, drag, h
 | Diff | `.diff > .dl` from §18.1: a grid per line (gutter + content), `add`/`del` tints, long lines **wrap** (`pre-wrap`) instead of scrolling out of sight. A finding reads top to bottom: what's wrong in one or two sentences, the diff, then "Fails when" and "Fix" side by side (`.fails-fix`). Use `.annotated` (diff beside a margin note) only when the note is five lines or fewer |
 | Risk map | One row per file, a bar or dots showing where the findings are, coloured by severity, click a row to jump to its finding |
 | Before / after | Two columns with the same frame, the change highlighted in both; a toggle that holds one still while the other fades is optional |
-| Timeline | Vertical 2px line, 12px rounded-square dot per entry, time in `label` role, blocked in `--danger`, done in `--ok`. Each entry can carry `<details>` with its log |
+| Timeline | Vertical 2px line, 12px square dot per entry, time in `label` role, blocked in `--danger`, done in `--ok`. Each entry can carry `<details>` with its log |
 | Milestone track | A timeline whose entries each name their output and how it's verified, with status badges |
 | Diagram | Inline `<svg>` with `viewBox`, `width: 100%`, labels in `label` role, hot path in `--accent`, a `<title>` for accessibility. Clicking a node reveals its detail; a step control walks the hot path |
 | Filter | `.chips[data-target]` above the items, `data-tags` on each item (§18.1 script). Chip dot in a status hue when it filters by status; a live count line beside or under the chips |
-| Numbered steps | `ol.steps > li` from §18.1: a rounded-square counter badge, a one-line claim, the location, and the code in a collapsed `<details>`. Lists nested inside a step are plain lists |
+| Numbered steps | `ol.steps > li` from §18.1: a square counter badge, a one-line claim, the location, and the code in a collapsed `<details>`. Lists nested inside a step are plain lists |
 | Controls + subject | Controls in a narrow column, the live subject large beside them, and the generated values in a code block with copy |
 | Collapsible | `<details><summary>`, closed by default for appendices and logs |
 | Sticky contents | A short `nav` of jump links, `position: sticky`, for single pages over two screens |
 | Views, tabs | Radio-state engine (§18.2), only when §15 says tabs |
 | Stat strip | §7 and §18.1; optional, never default. Only when three or more real numbers are themselves the answer and the reader acts on them; 1–2 tiles is a warning |
-| Severity, status | Tinted rounded-square badge (1.5px ink border, soft semantic tint, ink text), or a 4px left edge, or inline semantic text. Never a filled block |
-| Lead panel | `.lead-panel`: `--surface`, 2px `--rule-strong`, radius 10px, `4px 4px 0 var(--accent)` offset shadow. One or two per view, never repeated cards |
-| TL;DR | `.tldr`: `--surface`, 2px `--rule-strong` frame, 6px `--accent` left edge, radius `0 10px 10px 0`, `body-lg`. One paragraph |
-| Mark | `<mark>` with `--spot-soft` background, `--ink` text, 4px radius, 0 4px padding. One marked phrase per section |
-| Callout / note | `.note`: 4px `--warn` left edge, 8% warn tint, radius `0 10px 10px 0`, padding `12px 16px`. Holds the caveat or weak claim up front |
+| Severity, status | Tinted badge (1.5px ink border, soft semantic tint, ink text), or a 4px left edge on a single panel (never on list rows), or inline semantic text. Never a filled block |
+| Lead panel | `.lead-panel`: `--surface`, 2px `--rule-strong`, radius 2px, 6px `--accent` top edge. One or two per view, never repeated cards |
+| TL;DR | `.tldr`: `--surface`, 2px `--rule-strong` frame, 6px `--accent` left edge, radius `0 2px 2px 0`, `body-lg`. One paragraph |
+| Mark | `<mark>` with `--accent-soft` background, `--ink` text, 2px radius, 0 4px padding. One marked phrase per section |
+| Callout / note | `.note`: 4px `--warn` left edge, 8% warn tint, radius `0 2px 2px 0`, padding `12px 16px`. Holds the caveat or weak claim up front |
 | Keep context | `position: sticky; top: 0` on table headers and section nav, but not on a table inside an `overflow-x: auto` wrapper (see §7 Table) |
 | File tree, ASCII layout | A real `<pre>`, or `white-space: pre`. A plain `<div>` collapses every newline |
 | Copy button | `navigator.clipboard.writeText`, label swaps to "Copied" for 1.5 s |
 
 ### 16.1 Dynamic recipes
 
-Pick interactions that serve the content, not decoration. §14.11 sets the minimum. Copy buttons and filter chips are in the §18.1 script. Twenty-seven parts, seven of them for CI, testing and releases, are ready to use in [visual-parts.html](visual-parts.html), whose index says what each one fits: write a claim and a table, run `scripts/add-parts.mjs`, and the part draws itself. Mix the layouts too: one `panel` for the main visual, `side` and `visual-pair` for the rest. Don't use one part more than twice on a page, or the same set as the last artifact. Write other visuals yourself inside `<figure class="visual" data-visual="name">`.
+Pick interactions that serve the content, not decoration. §14.11 sets the minimum. Copy buttons and filter chips are in the §18.1 script. Twenty-eight parts, seven of them for CI, testing and releases, are ready to use in [visual-parts.html](visual-parts.html), whose index says what each one fits: write a claim and a table, run `scripts/add-parts.mjs`, and the part draws itself. Mix the layouts too: one `panel` for the main visual, `side` and `visual-pair` for the rest. Don't use one part more than twice on a page, or the same set as the last artifact. Write other visuals yourself inside `<figure class="visual" data-visual="name">`.
 
 | Recipe | Content it fits | Behaviour |
 |---|---|---|
@@ -138,6 +139,20 @@ Pick interactions that serve the content, not decoration. §14.11 sets the minim
 | **Inspect on hover/focus** | Charts, diagrams, heatmaps | Focusable marks (`tabindex="0"`) show a detail popover on hover/focus; detail also listed in a table below for touch and screen readers. |
 | **Drag to reorder** | Plans, triage, editors | Draggable rows or buttons (move up/down) update order; export includes the new order. Always keep keyboard-accessible up/down buttons. |
 | **Copy / export** | Code, prompts, JSON, lists | Copy button with "Copied" feedback; editors also show the generated export in a `<pre>` or download link. |
+
+### 16.2 Item layouts
+
+A list of items (findings, tasks, events, options) gets its layout from its content, not from a fixed default. Go down the table and take the first row that fits.
+
+| Content | `data-layout` | Shape |
+|---|---|---|
+| A status page or dashboard read at a glance: the counts are the answer and one item needs action | `boxed` | Stat strip, lead panel, framed table |
+| Order in time matters: incident, history, milestones | `timeline` | One spine, dates in the margin |
+| 6 or more items with long detail, such as diffs or logs | `split` | List, one rule, detail pane |
+| Short items being sorted into 3 or 4 buckets | `columns` | A column per status, hairlines |
+| Anything else: reports, plans, findings, audit rows | `margin` | Status word in the left margin, prose beside it |
+
+Use the `items` part in [visual-parts.html](visual-parts.html): one table of data, the layout set in `data-layout`, and a built-in switch so the reader can change it. A long page can use it twice with two different layouts. Never draw a tile map (items as a grid of squares) or a ruled ledger (hairline-separated rows with a coloured edge). Frames (TL;DR, stat strip, table panel, lead panel) go where §17 or this table asks for them, not around everything.
 
 ## 17. Page types
 
@@ -169,7 +184,7 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
 
 | Type | Variants (pick one; alternate with the last one used) | Skeleton cues |
 |---|---|---|
-| `exploration` | **Columns** (`.options`), **Scorecard** (`.board`), **Weighted sheet** (`.options` + `.controls`) | Columns: one frame per option, same subsections in the same order, hard offset shadow only on the recommended column. Scorecard: criteria down the side, options across, cells badges + numbers; click a header to sort. Weighted: criteria weight sliders above, live scores under each option, pick marked. |
+| `exploration` | **Columns** (`.options`), **Scorecard** (`.board`), **Weighted sheet** (`.options` + `.controls`) | Columns: one frame per option, same subsections in the same order, accent top edge only on the recommended column. Scorecard: criteria down the side, options across, cells badges + numbers; click a header to sort. Weighted: criteria weight sliders above, live scores under each option, pick marked. |
 | `plan` | **Milestone track** (`.milestones`), **Phase sheet** (`.milestones` + tabs), **Timeline** (`.timeline`), **Briefing** (`.milestones` + `.lead-panel`) | Track: vertical milestones with output + verification, status badge. Sheet: 2–3 phase tabs, each a two-column deliverables/checks grid. Timeline: dated entries with owners. Briefing: one lead panel with the ask and target, compact phase rows under. |
 | `review` | **Diff-first** (`.findings`), **Board** (`.findings` columns), **Split** (`.findings` + file list), **Annotated** (`.diff` + `.annotated`) | Diff-first: severity chips + finding cards with diff and fails/fix. Board: blocking / at-risk columns, each finding compact with expand diff. Split: 280px file nav, findings for selected file. Annotated: one large diff with short margin notes. |
 | `pr-writeup` | **Before / after** (`.before-after`), **Motivation + diff** (`.diff`), **Checklist sheet** (`.before-after` + `.lead-panel`) | Before/after: two identical frames, change highlighted. Diff: two-sentence motivation, then the diff panels. Checklist: lead panel with risk + verification steps, before/after folded underneath. |
@@ -199,43 +214,41 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
 <title>{{Title}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --page:#f7f7f5; --surface:#ffffff; --well:#f0f0ee; --rule:#e2e2df; --rule-strong:#1c1915;
-    --ink:#1c1915; --ink-soft:#5b5245; --ink-faint:#857a69;
-    --accent:#2b4bff; --accent-active:#1e3ae0; --accent-soft:rgba(43,75,255,.10); --on-accent:#ffffff;
-    --spot:#ff5fa2; --spot-soft:#ffd2df;
-    --danger:#c0392b; --danger-soft:#ffd2df; --on-danger:#fff;
-    --warn:#8f5a00; --warn-soft:#ffe6b8;
-    --ok:#1f7a4d; --ok-soft:#cfe8d8;
-    --display:"Bricolage Grotesque","Inter Tight",system-ui,sans-serif;
-    --display-weight:700; --h1-track:-.03em; --h2-track:-.025em;
-    --sans:"Inter Tight","Inter","Segoe UI",-apple-system,system-ui,sans-serif;
-    --mono:"JetBrains Mono","IBM Plex Mono","Cascadia Code",Consolas,ui-monospace,monospace;
-    --shadow-control:2px 2px 0 var(--spot);
-    --shadow-panel:4px 4px 0 var(--accent);
+    --page:#f4f4f2; --surface:#ffffff; --well:#eaeae6; --rule:#d4d4ce; --rule-strong:#191b22;
+    --ink:#191b22; --ink-soft:#565a66; --ink-faint:#686761;
+    --accent:#b83b12; --accent-active:#963010; --accent-soft:rgba(184,59,18,.08); --on-accent:#ffffff;
+    --danger:#b3203f; --danger-soft:#fbe6ea; --on-danger:#ffffff;
+    --warn:#855400; --warn-soft:#fbe7bd;
+    --ok:#22695a; --ok-soft:#e0f0eb;
+    --ask:#6b42a3; --ask-soft:#eee7f8;
+    --display:"Archivo","Segoe UI",system-ui,sans-serif;
+    --display-weight:700; --h1-track:-.02em; --h2-track:-.015em;
+    --sans:"Archivo","Segoe UI",system-ui,sans-serif;
+    --mono:"Spline Sans Mono","Cascadia Code",Consolas,ui-monospace,monospace;
   }
   :root { color-scheme:light dark; }
   :root[data-theme="light"] { color-scheme:light; }
   :root[data-theme="dark"] { color-scheme:dark; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --page:#0b0f16; --surface:#111a28; --well:#151f30; --rule:#243149; --rule-strong:#44546f;
-    --ink:#f1f5fb; --ink-soft:#aab8cf; --ink-faint:#8b9dbb;
-    --accent:#6b9bff; --accent-active:#8fb5ff; --accent-soft:rgba(107,155,255,.14); --on-accent:#0b0f16;
-    --spot:#ff5fa2; --spot-soft:rgba(255,95,162,.22);
-    --danger:#ff7b86; --danger-soft:rgba(255,123,134,.18); --on-danger:#0b0f16;
-    --warn:#ffb454; --warn-soft:rgba(255,180,84,.16);
-    --ok:#4fd39a; --ok-soft:rgba(79,211,154,.16);
+    --page:#121318; --surface:#1b1d23; --well:#23262e; --rule:#31343d; --rule-strong:#565b69;
+    --ink:#eeeeea; --ink-soft:#a6a8b2; --ink-faint:#8b8e99;
+    --accent:#ff8559; --accent-active:#ffa07d; --accent-soft:rgba(255,133,89,.14); --on-accent:#121318;
+    --danger:#ff7b93; --danger-soft:rgba(255,123,147,.18); --on-danger:#121318;
+    --warn:#f0b050; --warn-soft:rgba(240,176,80,.16);
+    --ok:#5cc2ac; --ok-soft:rgba(92,194,172,.16);
+    --ask:#bb9cee; --ask-soft:rgba(187,156,238,.16);
   } }
   :root[data-theme="dark"] {
-    --page:#0b0f16; --surface:#111a28; --well:#151f30; --rule:#243149; --rule-strong:#44546f;
-    --ink:#f1f5fb; --ink-soft:#aab8cf; --ink-faint:#8b9dbb;
-    --accent:#6b9bff; --accent-active:#8fb5ff; --accent-soft:rgba(107,155,255,.14); --on-accent:#0b0f16;
-    --spot:#ff5fa2; --spot-soft:rgba(255,95,162,.22);
-    --danger:#ff7b86; --danger-soft:rgba(255,123,134,.18); --on-danger:#0b0f16;
-    --warn:#ffb454; --warn-soft:rgba(255,180,84,.16);
-    --ok:#4fd39a; --ok-soft:rgba(79,211,154,.16);
+    --page:#121318; --surface:#1b1d23; --well:#23262e; --rule:#31343d; --rule-strong:#565b69;
+    --ink:#eeeeea; --ink-soft:#a6a8b2; --ink-faint:#8b8e99;
+    --accent:#ff8559; --accent-active:#ffa07d; --accent-soft:rgba(255,133,89,.14); --on-accent:#121318;
+    --danger:#ff7b93; --danger-soft:rgba(255,123,147,.18); --on-danger:#121318;
+    --warn:#f0b050; --warn-soft:rgba(240,176,80,.16);
+    --ok:#5cc2ac; --ok-soft:rgba(92,194,172,.16);
+    --ask:#bb9cee; --ask-soft:rgba(187,156,238,.16);
   }
   @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
 
@@ -255,52 +268,53 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
   h2 { font-size:26px; line-height:1.18; letter-spacing:var(--h2-track); margin:0 0 12px; }
   h3 { font:600 17.5px/1.35 var(--sans); letter-spacing:-.01em; margin:0 0 8px; }
   p { margin:0 0 12px; }
-  mark { background:var(--spot-soft); color:var(--ink); border-radius:4px; padding:0 4px; }
+  mark { background:var(--accent-soft); color:var(--ink); border-radius:2px; padding:0 4px; }
   .lead { font-size:17px; line-height:1.65; }
   .meta { font-size:13px; line-height:1.5; color:var(--ink-faint); }
   .label, .eyebrow { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); }
   .kicker { font:500 10px/1.25 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 8px; }
-  .kicker::before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--spot); margin-right:8px; vertical-align:0; }
+  .kicker::before { content:""; display:inline-block; width:8px; height:8px; background:var(--accent); margin-right:8px; vertical-align:0; }
 
-  /* Buttons: rounded squares (8px). Primary is ink with a pink hard offset shadow and presses 1px. */
-  button { font:500 15px/1 var(--sans); color:var(--ink); background:transparent; border:1.5px solid var(--rule-strong); border-radius:8px; padding:0 16px; height:36px; cursor:pointer; transition:background-color 120ms,color 120ms,border-color 120ms,transform 120ms,box-shadow 120ms; }
+  /* Buttons: 2px corners. Primary is the accent fill and presses 1px. */
+  button { font:500 15px/1 var(--sans); color:var(--ink); background:transparent; border:1.5px solid var(--rule-strong); border-radius:2px; padding:0 16px; height:36px; cursor:pointer; transition:background-color 120ms,color 120ms,border-color 120ms,transform 120ms; }
   button:hover { border-color:var(--accent); }
   button:active { background:var(--well); }
-  button.primary { background:var(--ink); color:var(--on-accent); border-color:var(--ink); box-shadow:var(--shadow-control); }
-  button.primary:hover { border-color:var(--ink); }
-  button.primary:active { transform:translate(1px,1px); background:var(--ink); box-shadow:1px 1px 0 var(--spot); }
+  button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  button.primary:hover { border-color:var(--accent-active); background:var(--accent-active); }
+  button.primary:active { transform:translate(1px,1px); background:var(--accent-active); }
   button.ghost { border-color:transparent; color:var(--ink-soft); }
   button.ghost:hover { color:var(--ink); }
   button.danger { background:var(--danger); color:var(--on-danger); border-color:var(--danger); }
   button.small { height:28px; padding:0 10px; font-size:13px; }
   button[disabled] { opacity:.5; cursor:not-allowed; }
 
-  input, select, textarea { font:15px/1.4 var(--sans); color:var(--ink); background:var(--surface); border:1.5px solid var(--rule-strong); border-radius:8px; padding:0 12px; height:36px; }
+  input, select, textarea { font:15px/1.4 var(--sans); color:var(--ink); background:var(--surface); border:1.5px solid var(--rule-strong); border-radius:2px; padding:0 12px; height:36px; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft); }
   input[type="range"] { padding:0; height:auto; border:0; background:transparent; accent-color:var(--accent); }
 
-  /* Badges: rounded square (6px), 1.5px ink border, soft semantic tint, ink text. One class sets the tint. */
-  .badge { display:inline-block; font:600 11.5px/1.3 var(--sans); padding:3px 8px; border-radius:6px; border:1.5px solid var(--ink); background:var(--well); color:var(--ink); white-space:nowrap; vertical-align:1px; }
+  /* Badges: 1.5px ink border, soft semantic tint, ink text. One class sets the tint. */
+  .badge { display:inline-block; font:600 11.5px/1.3 var(--sans); padding:3px 8px; border-radius:2px; border:1.5px solid var(--ink); background:var(--well); color:var(--ink); white-space:nowrap; vertical-align:1px; }
   .badge.blocking { background:var(--danger-soft); }
   .badge.attention { background:var(--warn-soft); }
   .badge.safe { background:var(--ok-soft); }
-  .badge.question, .badge.accent { background:var(--accent-soft); }
-  .blocking { color:var(--danger); } .attention { color:var(--warn); } .safe { color:var(--ok); } .question { color:var(--accent); }
+  .badge.question { background:var(--ask-soft); }
+  .badge.accent { background:var(--accent-soft); }
+  .blocking { color:var(--danger); } .attention { color:var(--warn); } .safe { color:var(--ok); } .question { color:var(--ask); }
 
   code, pre { font-family:var(--mono); font-size:13px; font-variant-ligatures:none; background:var(--well); }
-  code { padding:2px 5px; border-radius:4px; white-space:nowrap; }
+  code { padding:2px 5px; border-radius:2px; white-space:nowrap; }
   code.long { white-space:normal; overflow-wrap:anywhere; }
-  pre { padding:14px 16px; border:1.5px solid var(--rule-strong); border-radius:8px; overflow-x:auto; line-height:1.55; position:relative; margin:0 0 12px; }
+  pre { padding:14px 16px; border:1.5px solid var(--rule-strong); border-radius:2px; overflow-x:auto; line-height:1.55; position:relative; margin:0 0 12px; }
   pre code { padding:0; background:none; overflow-wrap:normal; border-radius:0; }
 
-  .tldr { background:var(--surface); border:2px solid var(--rule-strong); border-left:6px solid var(--accent); border-radius:0 10px 10px 0; padding:16px 20px; font-size:17px; line-height:1.65; margin:0 0 16px; }
+  .tldr { background:var(--surface); border:2px solid var(--rule-strong); border-left:6px solid var(--accent); border-radius:0 2px 2px 0; padding:16px 20px; font-size:17px; line-height:1.65; margin:0 0 16px; }
   .tldr p:last-child { margin-bottom:0; }
-  .lead-panel { background:var(--surface); border:2px solid var(--rule-strong); border-radius:10px; padding:20px 24px; box-shadow:var(--shadow-panel); margin:0 0 24px; }
-  .note { margin:12px 0; padding:12px 16px; border-left:4px solid var(--warn); border-radius:0 10px 10px 0; background:color-mix(in srgb, var(--warn) 8%, transparent); font-size:15px; line-height:1.55; }
+  .lead-panel { background:var(--surface); border:2px solid var(--rule-strong); border-radius:2px; padding:20px 24px; border-top:6px solid var(--accent); margin:0 0 24px; }
+  .note { margin:12px 0; padding:12px 16px; border-left:4px solid var(--warn); border-radius:0 2px 2px 0; background:color-mix(in srgb, var(--warn) 8%, transparent); font-size:15px; line-height:1.55; }
   .note.accent { border-left-color:var(--accent); background:var(--accent-soft); }
 
   .scroll { overflow-x:auto; }
-  .tbl { overflow-x:auto; border:2px solid var(--rule-strong); border-radius:10px; background:var(--surface); margin:0 0 16px; }
+  .tbl { overflow-x:auto; border:2px solid var(--rule-strong); border-radius:2px; background:var(--surface); margin:0 0 16px; }
   table { font:13px/1.5 var(--sans); border-collapse:collapse; width:100%; }
   th { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); text-align:left; padding:10px 12px; border-bottom:2px solid var(--rule-strong); background:var(--page); white-space:nowrap; }
   td { padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
@@ -312,15 +326,15 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
   th[aria-sort="descending"] button.sort::after { content:" down"; font-size:10px; }
 
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; align-items:center; }
-  .chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:6px; border:1.5px solid var(--rule-strong); background:transparent; font:500 12.5px/1 var(--sans); color:var(--ink); }
-  .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
-  .chip[aria-pressed="true"]:hover { border-color:var(--accent); }
+  .chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:2px; border:1.5px solid var(--rule-strong); background:transparent; font:500 12.5px/1 var(--sans); color:var(--ink); }
+  .chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--page); font-weight:600; }
+  .chip[aria-pressed="true"]:hover { border-color:var(--ink); }
   .chip > .n { color:var(--ink-faint); font:500 10.5px/1 var(--mono); font-variant-numeric:tabular-nums; }
-  .chip[aria-pressed="true"] > .n { color:var(--on-accent); opacity:.75; }
+  .chip[aria-pressed="true"] > .n { color:var(--page); opacity:.75; }
   .chip.dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--c, var(--ink-faint)); flex:none; }
   .count { margin:0 0 12px; font-size:12.5px; color:var(--ink-soft); }
 
-  details { border:2px solid var(--rule-strong); border-radius:10px; padding:0 16px; margin:12px 0; background:var(--surface); font:15px/1.55 var(--sans); overflow:hidden; }
+  details { border:2px solid var(--rule-strong); border-radius:2px; padding:0 16px; margin:12px 0; background:var(--surface); font:15px/1.55 var(--sans); overflow:hidden; }
   details summary { cursor:pointer; padding:12px 0 12px 22px; font-weight:600; list-style:none; position:relative; }
   details summary::-webkit-details-marker { display:none; }
   details summary::before { content:""; position:absolute; left:2px; top:17px; width:6px; height:6px; border-right:1.5px solid var(--ink-soft); border-bottom:1.5px solid var(--ink-soft); transform:rotate(-45deg); transition:transform 120ms; }
@@ -333,7 +347,7 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
   /* Lead-element components (§16). Selectors use ">" so nested lists don't inherit layout or counters. */
   .annotated { display:grid; grid-template-columns:minmax(0,1fr) 300px; align-items:start; gap:0; }
   .annotated > .note { margin:0; padding:14px 16px; border-radius:0; border-left:1px solid var(--rule); border-top:0; background:transparent; font-size:14px; }
-  .diff { font:12.5px/20px var(--mono); font-variant-ligatures:none; background:var(--surface); border:2px solid var(--rule-strong); border-radius:10px; padding:8px 0; overflow:hidden; margin:0 0 12px; }
+  .diff { font:12.5px/20px var(--mono); font-variant-ligatures:none; background:var(--surface); border:2px solid var(--rule-strong); border-radius:2px; padding:8px 0; overflow:hidden; margin:0 0 12px; }
   .diff > .dl { display:grid; grid-template-columns:48px minmax(0,1fr); white-space:pre-wrap; overflow-wrap:anywhere; padding:0 12px 0 0; }
   .diff > .dl > .ln { color:var(--ink-faint); text-align:right; padding-right:10px; user-select:none; }
   .diff > .dl.add { background:color-mix(in srgb, var(--ok) 12%, transparent); }
@@ -342,13 +356,13 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
   .diff > .dl.hit { box-shadow:inset 3px 0 var(--warn); }
   ol.steps { list-style:none; padding:0; margin:0; counter-reset:step; border-top:2px solid var(--rule-strong); }
   ol.steps > li { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; padding:16px 0; border-bottom:1px solid var(--rule); counter-increment:step; }
-  ol.steps > li::before { content:counter(step); font:600 13px/28px var(--sans); text-align:center; width:28px; height:28px; border-radius:6px; border:1.5px solid var(--rule-strong); color:var(--ink-soft); }
+  ol.steps > li::before { content:counter(step); font:600 13px/28px var(--sans); text-align:center; width:28px; height:28px; border-radius:2px; border:1.5px solid var(--rule-strong); color:var(--ink-soft); }
   ol.steps > li.done::before { background:var(--ok-soft); border-color:var(--ok); color:var(--ink); }
-  ol.steps > li.now::before { background:var(--ink); border-color:var(--ink); color:var(--on-accent); }
+  ol.steps > li.now::before { background:var(--ink); border-color:var(--ink); color:var(--page); }
   .timeline { position:relative; padding-left:28px; margin:0 0 16px; }
   .timeline::before { content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px; background:var(--rule-strong); }
   .timeline > .entry { position:relative; padding:0 0 20px; }
-  .timeline > .entry::before { content:""; position:absolute; left:-27px; top:6px; width:12px; height:12px; border-radius:3px; background:var(--surface); border:2px solid var(--rule-strong); }
+  .timeline > .entry::before { content:""; position:absolute; left:-27px; top:6px; width:12px; height:12px; border-radius:2px; background:var(--surface); border:2px solid var(--rule-strong); }
   .timeline > .entry.done::before { background:var(--ok); border-color:var(--ok); }
   .timeline > .entry.blocked::before { border-color:var(--danger); }
   .fails-fix { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 24px; margin:12px 0 0; }
@@ -356,10 +370,10 @@ Same identity, different skeleton. Pick a variant **before** writing markup; if 
   .narrow-only { display:none; }
 
   /* Opt-in pieces: keep only what the page uses. */
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--rule); border:2px solid var(--rule-strong); border-radius:10px; overflow:hidden; margin:0 0 16px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--rule); border:2px solid var(--rule-strong); border-radius:2px; overflow:hidden; margin:0 0 16px; }
   .stat { background:var(--surface); padding:14px 16px; }
   .stat.key { background:var(--accent-soft); }
-  .stat .n { font-family:var(--display); font-weight:var(--display-weight); font-size:30px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .stat .n { font-family:var(--display); font-weight:var(--display-weight); font-size:30px; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
   .stat .l { font:500 12.5px/1.3 var(--sans); color:var(--ink-soft); margin-top:6px; }
 
   @media (max-width:900px) { .annotated { grid-template-columns:1fr; } .annotated > .note { border-left:0; border-top:1px solid var(--rule); } }
@@ -648,11 +662,11 @@ Each starter is the header plus the lead element for one type. Pick a variant fr
 - [ ] **Short surface, full detail.** About two screens visible on load; the complete evidence is in the page behind `<details>`, expandable rows, or hover detail, not cut.
 - [ ] **One file.** Zero `<script src>`; the only `<link>` elements are the §3 fonts. ✓auto
 - [ ] **No own favicon.** No `<link rel="icon">`; the server injects one (§14.10). ✓auto
-- [ ] **Not AI-default.** No gradients, indigo/violet, emoji, glass, centred hero, or a fourth hue. Light is a near-white page with ink rules, cobalt and the pink spot; Night is slate with cobalt. ✓auto (emoji)
-- [ ] **Type is right.** Bricolage Grotesque display in both themes; Inter Tight body/tools/labels (17px documents, 15px tools); JetBrains Mono kicker/code/meta. Nothing heavier than 700, body never above 600. Sentence case except one mono kicker. ✓manual
-- [ ] **Shape is right.** Rounded squares 4/6/8/10/12; chips and badges 6px, buttons/inputs 8px, cards 10px. No pill chips, badges or buttons. 2px ink section/table rules; hard offset shadows only on primary buttons (`2px 2px 0` spot) and at most one or two lead panels (`4px 4px 0` accent). ✓manual
+- [ ] **Not AI-default.** No gradients, indigo, emoji, glass, centred hero, or a hue outside §2. Light is a near-white page with ink rules and vermilion; Night is slate with lifted vermilion. ✓auto (emoji)
+- [ ] **Type is right.** Archivo at normal width for headings and body/tools/labels (17px documents, 15px tools); Spline Sans Mono kicker/code/meta. Nothing heavier than 700, body never above 600. Sentence case except one mono kicker. ✓manual
+- [ ] **Shape is right.** 2px corners throughout; no pill chips, badges or buttons. 2px ink section/table rules; no offset shadows. ✓manual
 - [ ] **Vectors only.** Diagrams and icons are inline SVG with a `<title>`.
-- [ ] **Colour has a key.** Every chromatic colour maps to a stated meaning. Three status hues maximum (danger, warn, ok); cobalt for action/selection; pink only as declared punctuation. ✓manual
+- [ ] **Colour has a key.** Every chromatic colour maps to a stated meaning. Three status hues maximum (danger, warn, ok); vermilion for action, ink fill for selection, violet only for questions. ✓manual
 - [ ] **Responsive.** No horizontal scroll at 400px on any view with every `<details>` open, checked with the real content. ✓auto
 - [ ] **No layout defects.** No text crushed into a narrow column, no panel stretched far past its content, no code lines cut off in a scrolling box, no side-by-side columns of very different heights (§16 CSS rules). ✓auto
 - [ ] **Diagrams are clean.** SVG labels inside the viewBox, clear of connectors, inside their boxes, not overlapping each other. ✓auto. Labels centred on the connector or box they name, and markers placed on the thing they qualify (a gate on its arrow). By eye
