@@ -15,4 +15,4 @@ Translate acceptance conditions into smallest sufficient proof set.
 
 Stop immediately when acceptance proof is complete. Report commands, results, and unresolved risk only.
 
-In T3 Code, when there are three or more acceptance conditions, render the pass/fail matrix inline with `inline-visuals`; the text reply keeps only the verdict and the failing evidence.
+In T3 Code, when there are three or more acceptance conditions, render the results as a visual with `inline-visuals`; the text reply keeps only the verdict and the failing evidence.

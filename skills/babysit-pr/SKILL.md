@@ -102,4 +102,4 @@ If nothing has changed, stay quiet rather than posting filler comments. Stop whe
 
 ## Report
 
-When you stop (ready, merged, blocked, or asking), give the PR link and head SHA, then one table: comment or check, verdict, action, evidence (commit SHA, reply URL, test output). Then the follow-ups you declined, and any replies left for the user to paste. In T3 Code with three or more checks or comments, render that table as an inline board per `inline-visuals`: timeline, expandable failure excerpts, a toggle for failures only; the text reply keeps the PR link, the head SHA and one line of verdict.
+When you stop (ready, merged, blocked, or asking), give the PR link and head SHA, then one table: comment or check, verdict, action, evidence (commit SHA, reply URL, test output). Then the follow-ups you declined, and any replies left for the user to paste. In T3 Code with three or more checks or comments, render that table as a visual per `inline-visuals`; the text reply keeps the PR link, the head SHA and one line of verdict.
