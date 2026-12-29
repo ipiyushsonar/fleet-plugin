@@ -71,7 +71,7 @@ writeFileSync(join(work, 'wrap.html'), `<html><body><pre id="r"></pre>${frames.m
 <script>addEventListener('message',e=>{document.getElementById('r').textContent+=e.data+'\\n'})</script></body></html>`);
 
 // A hung browser must not stall the check or leave headless Edge/Chrome behind: see headless-browser.mjs.
-const run = headless(browser, work, ['--allow-file-access-from-files', '--virtual-time-budget=20000']);
+const run = headless(browser, work, ['--allow-file-access-from-files', '--virtual-time-budget=30000']);
 const unescape = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const probeFrames = () => {
   const dom = run(['--dump-dom', pathToFileURL(join(work, 'wrap.html')).href]);
@@ -126,7 +126,7 @@ else {
   else if (still.length) warnings.push(`static visual(s), nothing on them responds: ${quote(still.slice(0, 5))}`);
   if (broken.length) failures.push(`visual part(s) that could not be drawn: ${broken.join('; ')}. Correct the table in that figure`);
   if (dead.length) failures.push(`control(s) that change nothing when used: ${quote(dead.slice(0, 6))}. Wire them up or remove them`);
-  notes.push(`${live.length} interactive visual(s), ${driven.controls} control(s) operated${driven.skipped ? `, ${driven.skipped} more not tested: try those by hand` : ''}`);
+  notes.push(`${live.length} interactive visual(s), ${driven.controls} control(s) operated${driven.untested.length ? `, ${driven.untested.length} more not tested (never shown or enabled, past 60 in one block, or out of time): try those by hand: ${quote([...new Set(driven.untested)].slice(0, 6))}` : ''}`);
 }
 const views = results[0]?.res.map(v => v.view) || [];
 
