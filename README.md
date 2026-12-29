@@ -54,7 +54,7 @@ the plugin format.
 | `html-artifacts` | Build a self-contained interactive HTML artifact: plan, spec, report, review, comparison, deck or editor |
 | `inline-visuals` | Render an answer as an inline interactive visual in T3 Code (html_preview then html_render) instead of a wall of text |
 | `leaving-pr-comments` | Post comments as the user: plain style, no attribution line, secret checks, GitHub and Bitbucket Cloud |
-| `pr-review` | Review a PR, branch or ref range against repo rules, stack packs and its spec |
+| `pr-review` | Review a PR, branch or ref range against repo rules, stack packs and its spec, or explain it as a guided tour |
 | `pr-tidy` | Make a PR easy to review: cleaner history, better description, annotated diff, no behaviour change |
 | `prove` | Prove existing work meets its acceptance conditions without widening scope |
 | `retro` | Run a retrospective on a coding session |
@@ -82,4 +82,4 @@ Seven skills began as someone else's work and are maintained here now. Each one 
 | `retro` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `skills/retro/LICENSE` |
 | `tdd` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `skills/tdd/LICENSE` |
 
-`html-artifacts` takes its page-type structure from [Thariq Shihipar's html-effectiveness examples](https://thariqs.github.io/html-effectiveness/) and has been rewritten around this repository's design tokens — structure borrowed, everything else its own. The other ten skills were written here.
+`html-artifacts` takes its page-type structure from [Thariq Shihipar's html-effectiveness examples](https://thariqs.github.io/html-effectiveness/) and has been rewritten around this repository's design tokens — structure borrowed, everything else its own. The other ten skills were written here, except that `pr-review`'s guide mode adapts its stop format, writing rules and range checks from [T3 Code](https://github.com/pingdotgg/t3code) (MIT, `skills/pr-review/guide/LICENSE`).

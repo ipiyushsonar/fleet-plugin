@@ -23,6 +23,10 @@ licence's own notice requirements stay intact.
 their structure, this repository's tokens and palette. It is credited in the README and in
 `skills/html-artifacts/references/design-system.md`.
 
+`pr-review` is written for this repository, but its guide mode adapts the stop format, writing
+rules and range checks of the review guides in [T3 Code](https://github.com/pingdotgg/t3code) (MIT).
+That licence is bundled as `skills/pr-review/guide/LICENSE`.
+
 Every other skill here was written for this repository and is covered by the root `LICENSE`.
 
 If a skill here is yours and is not attributed, open an issue and it will be corrected or the

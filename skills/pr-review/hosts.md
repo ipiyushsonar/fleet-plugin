@@ -18,10 +18,10 @@ Needs `gh auth status` to pass.
 
 ```bash
 # Metadata
-gh pr view <N> --json number,title,body,author,baseRefName,headRefName,headRefOid,isCrossRepository,additions,deletions,changedFiles,commits,url
+gh pr view <N> --json number,title,body,author,baseRefName,headRefName,headRefOid,isCrossRepository,additions,deletions,changedFiles,commits,url,state,mergeCommit
 
 # Head and base refs (works for fork PRs too)
-git fetch origin "pull/<N>/head:pr-<N>" "<baseRefName>"
+git fetch origin "+pull/<N>/head:pr-<N>" "<baseRefName>"
 # head = pr-<N>, base = origin/<baseRefName>
 
 # Comments: top-level, reviews, and inline threads
@@ -33,7 +33,7 @@ gh api "repos/<owner>/<repo>/pulls/<N>/comments" --paginate \
 Resolved state for inline threads is only in GraphQL:
 
 ```bash
-gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved path line comments(first:20){nodes{author{login} body}}}}}}}' -F o=<owner> -F r=<repo> -F n=<N>
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved isOutdated path line comments(first:20){nodes{author{login} body}}}}}}}' -F o=<owner> -F r=<repo> -F n=<N>
 ```
 
 ## Bitbucket Cloud

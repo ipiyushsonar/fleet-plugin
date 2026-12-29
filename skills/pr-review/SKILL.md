@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a PR, branch, or ref range (GitHub, Bitbucket Cloud, any git repo) against repo rules, stack packs, and its spec (Jira, GitHub, Azure DevOps, or a file). Markdown, terse, or HTML output; can summarise existing PR comments. Use for "review this PR", "review my branch", "code review", "check this diff", "summarise the PR comments".
+description: Review a PR, branch, or ref range (GitHub, Bitbucket Cloud, any git repo) against repo rules, stack packs, and its spec (Jira, GitHub, Azure DevOps, or a file). Markdown, terse, or HTML output; can summarise existing PR comments, or explain the change as a guided tour. Use for "review this PR", "review my branch", "code review", "check this diff", "summarise the PR comments", "PR guide", "walk me through this PR".
 ---
 
 # PR review
@@ -12,6 +12,7 @@ Review what CI cannot check: correctness, design, security, tests, compatibility
 ```
 /pr-review <target> [spec <ref>] [terse|html] [detailed] [blast]
 /pr-review comments [<target>]
+/pr-review guide <target>
 ```
 
 - `<target>`: PR number, PR URL, branch name, `A..B` ref range, or `branch` for the current branch.
@@ -20,6 +21,7 @@ Review what CI cannot check: correctness, design, security, tests, compatibility
 - `detailed`: adds line-level comments too small for their own finding.
 - `blast`: adds a blast-radius pass on what the change breaks outside the diff. See [Step 6](#step-6-blast-radius-only-with-blast).
 - `comments`: summarise existing review feedback instead of reviewing. See [Comments mode](#comments-mode).
+- `guide`: explain the change as an interactive tour instead of reviewing it. See [Guide mode](#guide-mode).
 
 ## Step 0: Resolve inputs. Ask, don't assume
 
@@ -156,6 +158,10 @@ Follow [html/README.md](html/README.md). It produces a split-view walkthrough wi
 1. **Action list**, highest priority first: `path:line`, the reviewer, what they asked for, and whether the current head already addresses it (check with `git show <head>:<path>`).
 2. **Open questions** that still need an answer from the author.
 3. **Disagreements** where reviewers contradict each other.
+
+## Guide mode
+
+`/pr-review guide <target>` helps someone understand a change and decide on it: numbered stops through the diff in reading order, with the calls only a maintainer can make. It explains instead of reporting problems, so Steps 2 to 6, the severity table and the output rules above don't apply. Follow [guide/README.md](guide/README.md).
 
 ## Boundaries
 
