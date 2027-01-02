@@ -5,17 +5,36 @@ description: Build a self-contained HTML artifact for a long, shared, or spatial
 
 # HTML artifacts
 
-An artifact is a small app, not markdown with nicer fonts. Every artifact shares one identity (DESIGN.md tokens, fonts, colour meanings), and each one takes its **structure from its content**: a review leads with the diff, an incident with the timeline, an explainer with the diagram. If a page's layout could hold a different type of content unchanged, it came from a template. Rebuild it from the type's starter.
+An artifact is a small app, not markdown with nicer fonts. Each one takes its **structure from its content**: a review leads with the diff, an incident with the timeline, an explainer with the diagram. If a page's layout could hold a different type of content unchanged, it came from a template. Rebuild it around the content.
 
 In T3 Code, an answer that belongs in the thread (a verdict board, timeline, matrix or comparison) is an inline visual: use `inline-visuals` instead of this skill. This skill is for full-page deliverables and the publish flow.
 
-## Sources of truth
+## First: whose design?
 
-Read these before drafting. Where anything below or in `references/` disagrees, they win.
+**The house design system is opt-in.** Use it only when the current request asks for it ("use my design system", "use my tokens", "house style"). An older artifact that used it, or this skill being loaded, is not such a request.
 
-1. **The project's own design system**, if it has one (Tailwind config, CSS variables, theme file). Pull tokens from it, with source paths.
-2. **[references/design-system.md](references/design-system.md)**, the full DESIGN.md §1–12 (tokens, type, spacing, shape, motion, components, voice). `~/.claude/DESIGN.md` is only a short digest of it. Read the full file once per artifact.
-3. **[references/design-artifacts.md](references/design-artifacts.md)**, DESIGN.md §13–20:
+| The request | Do |
+|---|---|
+| Says nothing about the look, or says not to use the house one | **Own design.** Follow the next section and skip "House design" |
+| Asks for the house design system | Follow "House design" |
+| Is about a project with its own design system | That project's tokens, unless the user wants something else |
+
+## Own design (the default)
+
+Decide the look from the subject and the reader: a palette, a type pairing, a layout and one memorable element that belong to this page. Say the direction to yourself in one sentence before writing CSS.
+
+- Take nothing from the house system: not Archivo or Spline Sans Mono, the vermilion accent, the 2px ink rules, the 2px corners, the mono kicker with its square, the §18 base block and starters, or the CSS in `visual-parts.html`. Don't open `design-system.md`.
+- Don't reuse the look of the last artifact either.
+- Avoid the generic look listed in [references/matching-your-style.md](references/matching-your-style.md).
+- What still holds, because it is quality and not style: one file with no external scripts, interactive visuals for the main claims with real data (§14.4, §14.11), light and dark themes, AA contrast, a visible focus ring, reduced motion, no horizontal scroll at 400px, no favicon link, editors that export their state.
+- Leave out `<meta name="page-type">`. `check.mjs` then checks the quality rules and not the house structure.
+
+## House design (only when asked for)
+
+Every page shares one identity: DESIGN.md tokens, fonts and colour meanings. Read these before drafting. Where anything below or in `references/` disagrees, they win.
+
+1. **[references/design-system.md](references/design-system.md)**, the full DESIGN.md §1–12 (tokens, type, spacing, shape, motion, components, voice). `~/.claude/DESIGN.md` is only a short digest of it. Read the full file once per artifact.
+2. **[references/design-artifacts.md](references/design-artifacts.md)**, DESIGN.md §13–20:
    - §13 HTML or markdown
    - §14 universal requirements
    - §15 shells (single page is the default; tabs are opt-in)
@@ -58,7 +77,7 @@ Non-negotiables from those sections:
 
 ## Category references
 
-Read the one that matches (several if the request spans categories) for layout patterns and common mistakes. Their structural advice applies. Their styling is always DESIGN.md's. For a worked example of each page type, open the matching page at [thariqs.github.io/html-effectiveness](https://thariqs.github.io/html-effectiveness/) (numbers in §17). Take its structure; keep our tokens.
+Read the one that matches (several if the request spans categories) for layout patterns and common mistakes. Their structural advice applies to both kinds of page. Where they name house tokens, fonts or badges, that is for house pages only. For a worked example of each page type, open the matching page at [thariqs.github.io/html-effectiveness](https://thariqs.github.io/html-effectiveness/) (numbers in §17). Take its structure, not its look.
 
 | Request | Read |
 |---|---|
@@ -74,7 +93,7 @@ Read the one that matches (several if the request spans categories) for layout p
 ## Before you build
 
 - **Purpose and audience decide the page type.** A plan for the author and a plan for leadership are different artifacts. If the audience or the target shell is unclear and the repo can't answer it, ask one question.
-- **Reference artifact.** If the user points at an existing artifact or says "like the last one", open it and match its structure, if it's the same page type. Don't carry one type's layout over to another.
+- **Reference artifact.** If the user points at an existing artifact or says "like the last one", open it and match its structure and look, if it's the same page type. Don't carry one type's layout over to another.
 - **Surface the weak claim.** Find the assumption a reader would challenge and put it where the reader looks first: in the header, or as the first finding or risk. A beautiful page can hide a weak argument.
 - **Plans feed a fresh session.** When a plan or exploration is approved, implement it in a new session that starts from the plan's HTML files (and the explorations before it) as context, not in the long session that produced it.
 
@@ -85,7 +104,7 @@ Read the one that matches (several if the request spans categories) for layout p
    - **What it checks:** the number of visuals that respond when operated, and controls that change nothing, including those inside steps, tabs and panels it has to open first. It names the controls it couldn't reach; try those by hand. The declared page type and its lead element on the first screen, plus tabs on a single-view type and 1–2 tile stat strips (warnings). Also external scripts and links, `<title>`, no own favicon, viewport, dark theme, emoji, and horizontal overflow on every view at 400 and 1440 px in light and dark, with every `<details>` open.
    - **Layout defects it catches:** text crushed into a narrow column, panels stretched past their content, side-by-side columns of very different heights, code lines cut off, and SVG labels that are clipped, crossed by a connector, overflowing their box, or overlapping.
    - Fix every failure and rerun until it prints PASS.
-   - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items: numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.
+   - **Then read every full-page screenshot it saves** (each view at 1440, light and dark at 400), top to bottom, and list what you see against the §20 screenshot items (on a page with its own design, skip those about house style): numbering in order, alignment, empty areas, clipped content, diagram labels on their connectors, dark-mode legibility. PASS alone doesn't mean done; the script can't judge alignment, spacing, or wording. Fix, rerun, look again.
    - The script knows that a control changes something, not that it changes the right thing. Try each one yourself.
 3. **Host it** with the `publish` skill, which picks the host, and return the link together with the local file's full path. Without that skill, use the harness's own artifact tool if it has one, else report the local path. Make it public only when the user says "publish" in the current turn. If they said not to upload, report the local path.
 

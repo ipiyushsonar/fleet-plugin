@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Check an HTML artifact against the DESIGN.md §17 and §20 rules a script can verify: page type and lead element, interactive visuals, static rules, overflow, dark theme.
+// Check an HTML artifact: interactive visuals, static rules, overflow, dark theme. A page that declares a page type follows the house
+// design, so its lead element and structure (DESIGN.md §17) are checked too. A page without one has a design of its own.
 // Usage: node check.mjs <file.html> [--out <dir>] [--no-shots]
 // Exit code 0 = pass, 1 = failures found, 2 = usage or browser error.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync } from 'node:fs';
@@ -39,7 +40,7 @@ const TYPES = {
 };
 const pageType = (src.match(/<meta[^>]+name=["']page-type["'][^>]+content=["']([^"']+)/i) || src.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']page-type["']/i) || [])[1];
 const type = TYPES[pageType];
-if (!pageType) failures.push(`no <meta name="page-type">; declare one of: ${Object.keys(TYPES).join(', ')}`);
+if (!pageType) notes.push('no page type: own design, so the house structure is not checked');
 else if (!type) failures.push(`unknown page-type "${pageType}"; use one of: ${Object.keys(TYPES).join(', ')}`);
 
 // Static rules (§14, §20).
@@ -122,7 +123,8 @@ if (type && desk) {
 if (!driven) failures.push('the controls could not be tested: a control leaves the page, a script stops drive.js, or operating the page takes too long');
 else {
   const { live, still, dead, broken } = driven, quote = l => l.map(s => `"${s}"`).join(', ');
-  if (type && live.length < type.visuals) failures.push(`${live.length} interactive visual(s); a "${pageType}" page needs at least ${type.visuals}.${live.length ? ` Responds: ${quote(live)}.` : ''}${still.length ? ` Static, nothing on it responds: ${quote(still.slice(0, 5))}.` : ''} Turn the page's main claims into visuals; ready-made parts are in references/visual-parts.html`);
+  if (!pageType && !live.length) failures.push('no interactive visual: nothing drawn on the page responds when used');
+  else if (type && live.length < type.visuals) failures.push(`${live.length} interactive visual(s); a "${pageType}" page needs at least ${type.visuals}.${live.length ? ` Responds: ${quote(live)}.` : ''}${still.length ? ` Static, nothing on it responds: ${quote(still.slice(0, 5))}.` : ''} Turn the page's main claims into visuals; ready-made parts are in references/visual-parts.html`);
   else if (still.length) warnings.push(`static visual(s), nothing on them responds: ${quote(still.slice(0, 5))}`);
   if (broken.length) failures.push(`visual part(s) that could not be drawn: ${broken.join('; ')}. Correct the table in that figure`);
   if (dead.length) failures.push(`control(s) that change nothing when used: ${quote(dead.slice(0, 6))}. Wire them up or remove them`);
