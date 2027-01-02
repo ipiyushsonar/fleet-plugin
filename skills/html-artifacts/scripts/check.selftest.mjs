@@ -41,6 +41,14 @@ test('check.mjs judges visuals by operating them', { concurrency: 3 }, async t =
       assert.equal(code, 1, out);
       assert.match(out, /0 interactive visual\(s\); a "audit" page needs at least 4/);
     }),
+    t.test('a page with a design of its own needs no house structure, but still something that responds', async () => {
+      const own = body => page(body).replace(/<meta name="page-type"[^>]*>/, '').replace(/<section class="board">[\s\S]*?<\/section>/, '');
+      const [good, still] = await Promise.all([check('own', own(figures[0])), check('own-static', own('<p>Nothing to use.</p>'))]);
+      assert.equal(good.code, 0, good.out);
+      assert.match(good.out, /own design/);
+      assert.equal(still.code, 1, still.out);
+      assert.match(still.out, /no interactive visual/);
+    }),
     t.test('a control that changes nothing fails, and one that only flips its own state', async () => {
       const dead = '<button type="button">Dead button</button><button type="button" aria-pressed="false" onclick="this.setAttribute(\'aria-pressed\', \'true\')">Only pressed</button>';
       const { code, out } = await check('dead', page(figures.slice(0, 5).join('') + dead));

@@ -9,6 +9,8 @@
 
 # Artifacts
 
+> **For house-design pages only.** Use this file when the request asks for the house design system. For any other page, only §13, §14.4, §14.11, §16.1 and the accessibility and export rules apply; its look and skeleton are its own.
+
 Single-file HTML an agent writes for a human to read or operate: plans, reviews, reports, explainers, prototypes, throwaway editors. §1–12 give every artifact the same identity: tokens, fonts, colour meanings, components. This half decides the **structure**, and structure comes from the content.
 
 The premise: markdown over about 50 lines of plan or 100 lines of anything is rarely read to the end. HTML gets read because it can use space, colour, and interaction to carry meaning. It costs 2 to 4× the tokens. Spend them where the reading or sharing pays it back.

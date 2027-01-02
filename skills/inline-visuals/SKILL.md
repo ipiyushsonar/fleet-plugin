@@ -7,6 +7,8 @@ description: Prefer an inline interactive visual over a wall of text when the re
 
 Prefer an interactive, intuitive visualizer over a wall of text. Design and layout are your call: choose whatever makes this particular content easiest to understand and explore.
 
+Don't use the user's design system (`~/.claude/DESIGN.md`, the `html-artifacts` design files) here: not its tokens, fonts, rules or layouts. Use it only when the current request asks for it, such as "use my design system".
+
 ## When
 
 | Situation | Do |
